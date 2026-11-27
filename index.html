@@ -1,0 +1,2967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moving Box & Packing Checklist — Live Multi-User Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #f4f6f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --border-color: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      /* Zone Colors */
+      --main-color: #059669;
+      --main-bg: #ecfdf5;
+      --main-border: #a7f3d0;
+
+      --uppr-color: #2563eb;
+      --uppr-bg: #eff6ff;
+      --uppr-border: #bfdbfe;
+
+      --bsmt-color: #d97706;
+      --bsmt-bg: #fffbeb;
+      --bsmt-border: #fde68a;
+
+      --garg-color: #7c3aed;
+      --garg-bg: #f5f3ff;
+      --garg-border: #ddd6fe;
+
+      --danger-color: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 20px 35px rgba(15, 23, 42, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.45;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    /* Layout Container */
+    .container {
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* Header */
+    .app-header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      padding: 16px 0;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .title-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .app-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid var(--border-color);
+    }
+
+    .sync-badge.connected {
+      background: #ecfdf5;
+      color: #065f46;
+      border-color: #a7f3d0;
+    }
+
+    .sync-badge.error {
+      background: #fef2f2;
+      color: #991b1b;
+      border-color: #fecaca;
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+
+    .sync-badge.connected .sync-dot {
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+
+    .sync-badge.error .sync-dot {
+      background: #ef4444;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .packer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .packer-pill input {
+      border: none;
+      background: transparent;
+      font-weight: 700;
+      color: var(--text-main);
+      width: 95px;
+      outline: none;
+      font-size: 0.8rem;
+    }
+
+    .packer-pill input:focus {
+      border-bottom: 1px solid #0f172a;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-main);
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    .btn-primary {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    .btn-primary:hover {
+      background: #1e293b;
+      border-color: #1e293b;
+    }
+
+    .btn-emerald {
+      background: #059669;
+      color: #ffffff;
+      border-color: #059669;
+    }
+
+    .btn-emerald:hover {
+      background: #047857;
+      border-color: #047857;
+    }
+
+    .btn-danger-soft {
+      background: var(--danger-bg);
+      color: var(--danger-color);
+      border-color: var(--danger-border);
+    }
+
+    .btn-danger-soft:hover {
+      background: #fee2e2;
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 0.76rem;
+    }
+
+    /* Firebase Error Banner */
+    .error-banner {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      margin-top: 14px;
+      font-size: 0.84rem;
+    }
+
+    .error-banner.visible {
+      display: block;
+    }
+
+    .error-banner strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.9rem;
+    }
+
+    /* Main Content Spacing */
+    .main-content {
+      flex: 1;
+      padding: 20px 0 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* KPI Summary Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-light);
+    }
+
+    .kpi-value-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.1;
+    }
+
+    .kpi-sub {
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* 4-Zone Quick-Jump Strip */
+    .zone-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .zone-jump-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      text-align: left;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .zone-jump-card:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+      border-color: #94a3b8;
+    }
+
+    .zone-jump-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .zone-name-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .tape-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .zone-jump-stats {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .zone-jump-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-light);
+    }
+
+    /* Filter & Search Toolbar */
+    .toolbar-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .tab-group, .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filter-tab {
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: #f1f5f9;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: all 0.12s ease;
+    }
+
+    .filter-tab:hover {
+      background: #e2e8f0;
+      color: var(--text-main);
+    }
+
+    .filter-tab.active {
+      background: #0f172a;
+      color: #ffffff;
+    }
+
+    .status-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      transition: all 0.12s ease;
+    }
+
+    .status-pill:hover {
+      border-color: #94a3b8;
+      color: var(--text-main);
+    }
+
+    .status-pill.active {
+      background: #e2e8f0;
+      border-color: #94a3b8;
+      color: #0f172a;
+      font-weight: 700;
+    }
+
+    .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 auto;
+      justify-content: flex-end;
+    }
+
+    .search-wrap {
+      position: relative;
+      min-width: 210px;
+      flex: 1 1 220px;
+      max-width: 320px;
+    }
+
+    .search-wrap input {
+      width: 100%;
+      padding: 7px 30px 7px 32px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .search-wrap input:focus {
+      background: #ffffff;
+      border-color: #0f172a;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      pointer-events: none;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: #64748b;
+      font-size: 1rem;
+      line-height: 1;
+      display: none;
+    }
+
+    .search-clear.visible {
+      display: block;
+    }
+
+    /* 2-Column Zone Grid */
+    .zones-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 540px), 1fr));
+      gap: 18px;
+      align-items: start;
+    }
+
+    .zone-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .zone-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .zone-header.main { background: var(--main-bg); border-bottom-color: var(--main-border); }
+    .zone-header.upper { background: var(--uppr-bg); border-bottom-color: var(--uppr-border); }
+    .zone-header.basement { background: var(--bsmt-bg); border-bottom-color: var(--bsmt-border); }
+    .zone-header.garage { background: var(--garg-bg); border-bottom-color: var(--garg-border); }
+
+    .zone-header-left {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .zone-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .zone-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .tape-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: #ffffff;
+      letter-spacing: 0.02em;
+    }
+
+    .tape-badge.main { background: var(--main-color); }
+    .tape-badge.upper { background: var(--uppr-color); }
+    .tape-badge.basement { background: var(--bsmt-color); }
+    .tape-badge.garage { background: var(--garg-color); }
+
+    .zone-subtitle {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .zone-header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .zone-count-pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      color: var(--text-main);
+    }
+
+    .zone-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .zone-empty {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--text-light);
+      font-size: 0.84rem;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--border-strong);
+    }
+
+    /* Individual Box Card */
+    .box-card {
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      background: #ffffff;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .box-card:hover {
+      border-color: #94a3b8;
+    }
+
+    .box-card.sealed {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    .box-top-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .seal-checkbox {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 2px solid #94a3b8;
+      background: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+      transition: all 0.12s ease;
+      color: transparent;
+    }
+
+    .seal-checkbox:hover {
+      border-color: #059669;
+    }
+
+    .box-card.sealed .seal-checkbox {
+      background: #059669;
+      border-color: #059669;
+      color: #ffffff;
+    }
+
+    .box-main-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .box-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .box-id-input {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      width: 92px;
+      text-transform: uppercase;
+    }
+
+    .box-id-input:focus {
+      background: #ffffff;
+      border-color: #0f172a;
+      outline: none;
+    }
+
+    .size-select {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 3px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-muted);
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--bg-card);
+    }
+
+    .stepper button {
+      border: none;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      width: 24px;
+      height: 24px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stepper button:hover {
+      background: #e2e8f0;
+    }
+
+    .stepper span {
+      padding: 0 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      white-space: nowrap;
+    }
+
+    .fragile-btn {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-light);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .fragile-btn.active {
+      background: #fef2f2;
+      border-color: #f87171;
+      color: #b91c1c;
+    }
+
+    .status-tag {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .status-tag.sealed {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .status-tag.open {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .box-title-input {
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-main);
+      padding: 3px 6px;
+      margin-left: -6px;
+      border-radius: 6px;
+    }
+
+    .box-title-input:hover {
+      background: var(--bg-subtle);
+    }
+
+    .box-title-input:focus {
+      background: #ffffff;
+      border-color: var(--border-strong);
+      outline: none;
+    }
+
+    .box-card.sealed .box-title-input {
+      text-decoration: line-through;
+      color: var(--text-light);
+    }
+
+    .box-notes-input {
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      padding: 2px 6px;
+      margin-left: -6px;
+      border-radius: 6px;
+    }
+
+    .box-notes-input:hover {
+      background: var(--bg-subtle);
+    }
+
+    .box-notes-input:focus {
+      background: #ffffff;
+      border-color: var(--border-strong);
+      outline: none;
+    }
+
+    /* Photo Thumbnails & Actions Row */
+    .box-bottom-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .photo-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .photo-thumb-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      padding: 0;
+      background: #f1f5f9;
+      position: relative;
+      transition: transform 0.12s ease;
+    }
+
+    .photo-thumb-btn:hover {
+      transform: scale(1.06);
+      border-color: #0f172a;
+    }
+
+    .photo-thumb-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .add-photo-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border-radius: 7px;
+      border: 1px dashed #94a3b8;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .add-photo-label:hover {
+      background: #eff6ff;
+      border-color: #2563eb;
+      color: #1d4ed8;
+    }
+
+    .add-photo-label.uploading {
+      opacity: 0.65;
+      pointer-events: none;
+    }
+
+    .box-footer-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .updated-by {
+      font-size: 0.7rem;
+      color: var(--text-light);
+    }
+
+    .delete-box-btn {
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      padding: 4px 6px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+    }
+
+    .delete-box-btn:hover {
+      background: var(--danger-bg);
+      color: var(--danger-color);
+    }
+
+    /* Empty / First-Run Banner */
+    .starter-banner {
+      background: var(--bg-card);
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 32px 20px;
+      text-align: center;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .starter-banner.visible {
+      display: flex;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-card.wide {
+      max-width: 720px;
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-header h2 {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .modal-close {
+      border: none;
+      background: #f1f5f9;
+      color: var(--text-muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      background: #e2e8f0;
+      color: var(--text-main);
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .form-control {
+      padding: 8px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      color: var(--text-main);
+      background: #ffffff;
+    }
+
+    .form-control:focus {
+      border-color: #0f172a;
+      outline: none;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .manifest-textarea {
+      width: 100%;
+      height: 280px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      resize: vertical;
+    }
+
+    /* Lightbox Viewer */
+    .lightbox-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.92);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+      color: #ffffff;
+    }
+
+    .lightbox-backdrop.open {
+      display: flex;
+    }
+
+    .lightbox-top {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+    }
+
+    .lightbox-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .lightbox-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .lightbox-sub {
+      font-size: 0.78rem;
+      color: #94a3b8;
+    }
+
+    .lightbox-stage {
+      position: relative;
+      width: 100%;
+      max-width: 960px;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+    }
+
+    .lightbox-stage img {
+      max-width: 100%;
+      max-height: 72vh;
+      border-radius: var(--radius-md);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      object-fit: contain;
+    }
+
+    .lb-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(15, 23, 42, 0.75);
+      color: #ffffff;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lb-nav-btn:hover {
+      background: rgba(30, 41, 59, 0.95);
+    }
+
+    .lb-nav-btn.prev { left: 10px; }
+    .lb-nav-btn.next { right: 10px; }
+
+    .lightbox-bottom {
+      width: 100%;
+      max-width: 960px;
+      padding-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      z-index: 70;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Footer */
+    .app-footer {
+      border-top: 1px solid var(--border-color);
+      background: var(--bg-card);
+      padding: 14px 0;
+      font-size: 0.76rem;
+      color: var(--text-light);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Print Styles */
+    @media print {
+      .no-print, .app-header, .toolbar-card, .add-photo-label, .delete-box-btn, .app-footer {
+        display: none !important;
+      }
+      body {
+        background: #ffffff;
+      }
+      .zones-grid {
+        grid-template-columns: 1fr;
+      }
+      .zone-section, .box-card {
+        break-inside: avoid;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="container">
+      <div class="header-top">
+        <div class="title-group">
+          <div class="title-badges">
+            <h1 class="app-title">Moving Box & Packing Checklist</h1>
+            <span id="sync-badge" class="sync-badge">
+              <span class="sync-dot"></span>
+              <span id="sync-text">Connecting to Cloud...</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="header-actions no-print">
+          <label class="packer-pill" title="Your name or initials shown on updates">
+            <span>Packer:</span>
+            <input type="text" id="packer-name-input" maxlength="24" placeholder="Your Name" />
+          </label>
+          <button type="button" class="btn btn-emerald" id="open-add-modal-btn">+ Add Box</button>
+          <button type="button" class="btn" id="open-export-btn">Export Manifest</button>
+          <button type="button" class="btn btn-danger-soft" id="reset-starter-btn">Reset List</button>
+        </div>
+      </div>
+
+      <!-- Firebase Rules / Offline Troubleshooting Banner -->
+      <div id="error-banner" class="error-banner">
+        <strong id="error-banner-title">Cloud Sync Warning</strong>
+        <span id="error-banner-msg"></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="container main-content">
+
+    <!-- KPI Summary Cards -->
+    <section class="kpi-grid" aria-label="Packing Summary Metrics">
+      <div class="kpi-card">
+        <span class="kpi-label">Total Boxes Logged</span>
+        <div class="kpi-value-row">
+          <span class="kpi-value mono" id="kpi-total-boxes">0</span>
+          <span class="kpi-sub" id="kpi-entry-count">0 entries</span>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <span class="kpi-label">Sealed & Ready</span>
+        <div class="kpi-value-row">
+          <span class="kpi-value mono" style="color: #059669;" id="kpi-sealed-boxes">0</span>
+          <span class="kpi-sub" id="kpi-remaining-boxes">0 remaining</span>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <span class="kpi-label">Overall Packed</span>
+        <div class="kpi-value-row">
+          <span class="kpi-value mono" id="kpi-percent">0%</span>
+          <span class="kpi-sub">Completion</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="kpi-progress-bar" style="width: 0%; background: #059669;"></div>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <span class="kpi-label">Fragile Boxes</span>
+        <div class="kpi-value-row">
+          <span class="kpi-value mono" style="color: #dc2626;" id="kpi-fragile-boxes">0</span>
+          <span class="kpi-sub" id="kpi-fragile-sealed">0 sealed</span>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <span class="kpi-label">Box Photos</span>
+        <div class="kpi-value-row">
+          <span class="kpi-value mono" style="color: #2563eb;" id="kpi-photo-count">0</span>
+          <span class="kpi-sub" id="kpi-boxes-with-photos">0 boxes</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4-Zone Quick-Jump Strip -->
+    <section class="zone-strip" aria-label="Destination Zone Progress">
+      <button type="button" class="zone-jump-card" data-jump-zone="main">
+        <div class="zone-jump-top">
+          <span class="zone-name-pill">
+            <span class="tape-swatch" style="background: var(--main-color);"></span>
+            Main Level
+          </span>
+          <span class="zone-jump-stats mono" id="strip-count-main">0 / 0</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="strip-bar-main" style="width: 0%; background: var(--main-color);"></div>
+        </div>
+        <div class="zone-jump-meta">
+          <span>Emerald Green Tape</span>
+          <span>Prefix: MAIN-</span>
+        </div>
+      </button>
+
+      <button type="button" class="zone-jump-card" data-jump-zone="upper">
+        <div class="zone-jump-top">
+          <span class="zone-name-pill">
+            <span class="tape-swatch" style="background: var(--uppr-color);"></span>
+            Upper Level
+          </span>
+          <span class="zone-jump-stats mono" id="strip-count-upper">0 / 0</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="strip-bar-upper" style="width: 0%; background: var(--uppr-color);"></div>
+        </div>
+        <div class="zone-jump-meta">
+          <span>Royal Blue Tape</span>
+          <span>Prefix: UPPR-</span>
+        </div>
+      </button>
+
+      <button type="button" class="zone-jump-card" data-jump-zone="basement">
+        <div class="zone-jump-top">
+          <span class="zone-name-pill">
+            <span class="tape-swatch" style="background: var(--bsmt-color);"></span>
+            Basement
+          </span>
+          <span class="zone-jump-stats mono" id="strip-count-basement">0 / 0</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="strip-bar-basement" style="width: 0%; background: var(--bsmt-color);"></div>
+        </div>
+        <div class="zone-jump-meta">
+          <span>Amber / Orange Tape</span>
+          <span>Prefix: BSMT-</span>
+        </div>
+      </button>
+
+      <button type="button" class="zone-jump-card" data-jump-zone="garage">
+        <div class="zone-jump-top">
+          <span class="zone-name-pill">
+            <span class="tape-swatch" style="background: var(--garg-color);"></span>
+            Garage
+          </span>
+          <span class="zone-jump-stats mono" id="strip-count-garage">0 / 0</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="strip-bar-garage" style="width: 0%; background: var(--garg-color);"></div>
+        </div>
+        <div class="zone-jump-meta">
+          <span>Purple / Slate Tape</span>
+          <span>Prefix: GARG-</span>
+        </div>
+      </button>
+    </section>
+
+    <!-- Filter & Search Toolbar -->
+    <section class="toolbar-card no-print" aria-label="Checklist Filters">
+      <div class="tab-group" id="zone-tabs">
+        <button type="button" class="filter-tab active" data-zone-tab="all">All Zones</button>
+        <button type="button" class="filter-tab" data-zone-tab="main">Main Level</button>
+        <button type="button" class="filter-tab" data-zone-tab="upper">Upper Level</button>
+        <button type="button" class="filter-tab" data-zone-tab="basement">Basement</button>
+        <button type="button" class="filter-tab" data-zone-tab="garage">Garage</button>
+      </div>
+
+      <div class="toolbar-right">
+        <div class="pill-group" id="status-pills">
+          <button type="button" class="status-pill active" data-status-pill="all">All</button>
+          <button type="button" class="status-pill" data-status-pill="open">In-Progress</button>
+          <button type="button" class="status-pill" data-status-pill="sealed">Sealed</button>
+          <button type="button" class="status-pill" data-status-pill="fragile">Fragile</button>
+          <button type="button" class="status-pill" data-status-pill="photos">Has Photos</button>
+        </div>
+
+        <div class="search-wrap">
+          <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="search-input" placeholder="Search box ID, room, contents..." />
+          <button type="button" class="search-clear" id="search-clear-btn" aria-label="Clear search">&times;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Empty Collection Starter Banner -->
+    <section id="starter-banner" class="starter-banner">
+      <h2>Your Shared Packing Checklist is Empty</h2>
+      <p style="max-width: 480px; color: var(--text-muted); font-size: 0.88rem;">
+        Load the organized 4-zone household starter list or add your first custom box to begin syncing live across all devices.
+      </p>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;">
+        <button type="button" class="btn btn-emerald" id="load-starter-btn">Load Default Starter Checklist</button>
+        <button type="button" class="btn btn-primary" id="banner-add-box-btn">+ Add Custom Box</button>
+      </div>
+    </section>
+
+    <!-- 2-Column Destination Zone Grid -->
+    <section class="zones-grid" id="zones-grid"></section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="app-footer no-print">
+    <div class="container footer-inner">
+      <span>Real-Time Multi-User Moving Box &amp; Photo Tracker</span>
+      <span>Color-Code Key: Main (Green) &bull; Upper (Blue) &bull; Basement (Amber) &bull; Garage (Purple)</span>
+    </div>
+  </footer>
+
+  <!-- Add New Box Modal -->
+  <div class="modal-backdrop" id="add-box-modal" role="dialog" aria-modal="true" aria-labelledby="add-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="add-modal-title">Add New Moving Box</h2>
+        <button type="button" class="modal-close" data-close-modal="add-box-modal" aria-label="Close">&times;</button>
+      </div>
+      <form id="add-box-form">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="new-box-zone">Destination Zone</label>
+              <select id="new-box-zone" class="form-control" required>
+                <option value="main">Main Level (Green Tape)</option>
+                <option value="upper">Upper Level (Blue Tape)</option>
+                <option value="basement">Basement (Amber Tape)</option>
+                <option value="garage">Garage (Purple Tape)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="new-box-code">Box Label ID</label>
+              <input type="text" id="new-box-code" class="form-control mono" placeholder="MAIN-07" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="new-box-title">Room &amp; Primary Contents</label>
+            <input type="text" id="new-box-title" class="form-control" placeholder="e.g., Kitchen — Mixing Bowls &amp; Bakeware" required />
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="new-box-size">Box Size</label>
+              <select id="new-box-size" class="form-control">
+                <option value="Small">Small</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="Large">Large</option>
+                <option value="Wardrobe">Wardrobe</option>
+                <option value="Dish Pack">Dish Pack</option>
+                <option value="Specialty">Specialty</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="new-box-count">Number of Boxes</label>
+              <input type="number" id="new-box-count" class="form-control mono" min="1" max="50" value="1" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="new-box-notes">Packing Notes / Handling Instructions (Optional)</label>
+            <input type="text" id="new-box-notes" class="form-control" placeholder="e.g., Heavy bottom, unpack first, hardware taped inside" />
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 16px;">
+            <label class="checkbox-row">
+              <input type="checkbox" id="new-box-fragile" />
+              <span>Mark as Fragile</span>
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="new-box-sealed" />
+              <span>Already Sealed &amp; Ready</span>
+            </label>
+          </div>
+
+          <div class="form-group">
+            <label for="new-box-photos">Attach Box Photos (Optional — Auto-Compressed)</label>
+            <input type="file" id="new-box-photos" class="form-control" accept="image/*" multiple />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close-modal="add-box-modal">Cancel</button>
+          <button type="submit" class="btn btn-emerald" id="submit-new-box-btn">Save Box to Cloud</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Export Manifest Modal -->
+  <div class="modal-backdrop" id="export-modal" role="dialog" aria-modal="true" aria-labelledby="export-modal-title">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <h2 id="export-modal-title">Moving Crew Manifest &amp; Box Summary</h2>
+        <button type="button" class="modal-close" data-close-modal="export-modal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.82rem; color: var(--text-muted);">
+          Share this plain-text manifest with helpers, download a spreadsheet CSV, or print a clean zone-by-zone loading sheet.
+        </p>
+        <textarea id="manifest-output" class="manifest-textarea" readonly></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="print-manifest-btn">Print Sheet</button>
+        <button type="button" class="btn" id="download-csv-btn">Download CSV</button>
+        <button type="button" class="btn btn-primary" id="copy-manifest-btn">Copy Text</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div class="modal-backdrop" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="modal-card" style="max-width: 440px;">
+      <div class="modal-header">
+        <h2 id="confirm-modal-title">Confirm Action</h2>
+        <button type="button" class="modal-close" data-close-modal="confirm-modal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-modal-message" style="font-size: 0.88rem; color: var(--text-muted);"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" data-close-modal="confirm-modal">Cancel</button>
+        <button type="button" class="btn btn-danger-soft" id="confirm-modal-ok">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Photo Lightbox Viewer -->
+  <div class="lightbox-backdrop" id="lightbox-modal" role="dialog" aria-modal="true">
+    <div class="lightbox-top">
+      <div class="lightbox-meta">
+        <span class="lightbox-title" id="lb-title">Box Photo</span>
+        <span class="lightbox-sub" id="lb-subtitle">Uploaded by Packer</span>
+      </div>
+      <button type="button" class="btn btn-sm" id="lb-close-btn">Close (Esc)</button>
+    </div>
+
+    <div class="lightbox-stage">
+      <button type="button" class="lb-nav-btn prev" id="lb-prev-btn" aria-label="Previous photo">&#10094;</button>
+      <img id="lb-image" src="" alt="Enlarged box contents" />
+      <button type="button" class="lb-nav-btn next" id="lb-next-btn" aria-label="Next photo">&#10095;</button>
+    </div>
+
+    <div class="lightbox-bottom">
+      <span class="mono" style="font-size: 0.8rem; color: #cbd5e1;" id="lb-counter">1 / 1</span>
+      <button type="button" class="btn btn-sm btn-danger-soft" id="lb-delete-btn">Delete Photo</button>
+    </div>
+  </div>
+
+  <!-- Toast Feedback -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Firebase v10 Modular SDK & Application Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      writeBatch,
+      arrayUnion,
+      arrayRemove,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import {
+      getStorage,
+      ref,
+      uploadBytes,
+      getDownloadURL,
+      deleteObject
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
+
+    // User-provided Firebase Configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyBgkhlzJTASCQAdBZQByVLnVDFxxRaZfdc",
+      authDomain: "ia-move.firebaseapp.com",
+      projectId: "ia-move",
+      storageBucket: "ia-move.firebasestorage.app",
+      messagingSenderId: "151599200927",
+      appId: "1:151599200927:web:dd30359348c84daa7740aa"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+
+    const COLLECTION_NAME = "moving_boxes";
+    const boxesCol = collection(db, COLLECTION_NAME);
+
+    // Zone Configuration
+    const ZONES = {
+      main: {
+        key: "main",
+        name: "Main Level",
+        prefix: "MAIN",
+        tapeLabel: "Emerald Green Tape",
+        roomsDesc: "Kitchen, Dining Room, Living Room & Entryway"
+      },
+      upper: {
+        key: "upper",
+        name: "Upper Level",
+        prefix: "UPPR",
+        tapeLabel: "Royal Blue Tape",
+        roomsDesc: "Primary Suite, Bedrooms, Bathrooms & Linen Closets"
+      },
+      basement: {
+        key: "basement",
+        name: "Basement",
+        prefix: "BSMT",
+        tapeLabel: "Amber / Orange Tape",
+        roomsDesc: "Home Office, Electronics, Books, Games & Storage"
+      },
+      garage: {
+        key: "garage",
+        name: "Garage",
+        prefix: "GARG",
+        tapeLabel: "Purple / Slate Tape",
+        roomsDesc: "Tools, Outdoor Gear, Seasonal Items & Staging"
+      }
+    };
+
+    const BOX_SIZES = ["Small", "Medium", "Large", "Wardrobe", "Dish Pack", "Specialty"];
+
+    // Generic, Sanitized Starter Boxes (Deterministic IDs prevent duplicate seeding)
+    const STARTER_BOXES = [
+      // Main Level
+      {
+        id: "starter-main-01",
+        zone: "main",
+        boxCode: "MAIN-01",
+        title: "Kitchen — Countertop Appliances & Mixers",
+        size: "Medium",
+        count: 2,
+        fragile: true,
+        sealed: false,
+        notes: "Wrap cords and pad heavy bases",
+        sortOrder: 101
+      },
+      {
+        id: "starter-main-02",
+        zone: "main",
+        boxCode: "MAIN-02",
+        title: "Kitchen — Everyday Dishware, Bowls & Glassware",
+        size: "Dish Pack",
+        count: 2,
+        fragile: true,
+        sealed: false,
+        notes: "Pack plates vertically with dividers",
+        sortOrder: 102
+      },
+      {
+        id: "starter-main-03",
+        zone: "main",
+        boxCode: "MAIN-03",
+        title: "Kitchen — Pots, Pans, Bakeware & Cooking Utensils",
+        size: "Medium",
+        count: 2,
+        fragile: false,
+        sealed: false,
+        notes: "Keep 1 pan and basic utensils out until final day",
+        sortOrder: 103
+      },
+      {
+        id: "starter-main-04",
+        zone: "main",
+        boxCode: "MAIN-04",
+        title: "Pantry — Dry Goods, Canned Staples & Spices",
+        size: "Small",
+        count: 2,
+        fragile: false,
+        sealed: false,
+        notes: "Use small boxes for heavy canned goods",
+        sortOrder: 104
+      },
+      {
+        id: "starter-main-05",
+        zone: "main",
+        boxCode: "MAIN-05",
+        title: "Living Room — Throw Pillows, Blankets & Decor",
+        size: "Large",
+        count: 2,
+        fragile: false,
+        sealed: false,
+        notes: "Lightweight bulky textiles",
+        sortOrder: 105
+      },
+      {
+        id: "starter-main-06",
+        zone: "main",
+        boxCode: "MAIN-06",
+        title: "Entry & Utility — Pet Supplies, Leashes & Bowls",
+        size: "Medium",
+        count: 1,
+        fragile: false,
+        sealed: false,
+        notes: "Keep travel food and meds in personal vehicle",
+        sortOrder: 106
+      },
+
+      // Upper Level
+      {
+        id: "starter-uppr-01",
+        zone: "upper",
+        boxCode: "UPPR-01",
+        title: "Primary Closet — Hanging Wardrobe & Formalwear",
+        size: "Wardrobe",
+        count: 2,
+        fragile: false,
+        sealed: false,
+        notes: "Transfer directly on hangers",
+        sortOrder: 201
+      },
+      {
+        id: "starter-uppr-02",
+        zone: "upper",
+        boxCode: "UPPR-02",
+        title: "Bedrooms — Off-Season Clothing & Shoes",
+        size: "Medium",
+        count: 3,
+        fragile: false,
+        sealed: false,
+        notes: "Keep overnight bag out for moving week",
+        sortOrder: 202
+      },
+      {
+        id: "starter-uppr-03",
+        zone: "upper",
+        boxCode: "UPPR-03",
+        title: "Linen Closet — Extra Sheets, Towels & Comforters",
+        size: "Large",
+        count: 2,
+        fragile: false,
+        sealed: false,
+        notes: "Label primary bed linens for first-night setup",
+        sortOrder: 203
+      },
+      {
+        id: "starter-uppr-04",
+        zone: "upper",
+        boxCode: "UPPR-04",
+        title: "Bathrooms — Spare Toiletries & First-Aid Supplies",
+        size: "Small",
+        count: 2,
+        fragile: false,
+        sealed: false,
+        notes: "Seal liquids in zip-top bags",
+        sortOrder: 204
+      },
+      {
+        id: "starter-uppr-05",
+        zone: "upper",
+        boxCode: "UPPR-05",
+        title: "Hallway & Bedrooms — Framed Wall Art & Mirrors",
+        size: "Specialty",
+        count: 2,
+        fragile: true,
+        sealed: false,
+        notes: "Use corner protectors and stand upright",
+        sortOrder: 205
+      },
+
+      // Basement
+      {
+        id: "starter-bsmt-01",
+        zone: "basement",
+        boxCode: "BSMT-01",
+        title: "Home Office — Desktop Computer Tower & Power Cords",
+        size: "Medium",
+        count: 1,
+        fragile: true,
+        sealed: false,
+        notes: "Pad heavily or transport in personal vehicle",
+        sortOrder: 301
+      },
+      {
+        id: "starter-bsmt-02",
+        zone: "basement",
+        boxCode: "BSMT-02",
+        title: "Home Office — Monitors, Stands & Desk Peripherals",
+        size: "Specialty",
+        count: 2,
+        fragile: true,
+        sealed: false,
+        notes: "Tape wireless dongles directly to mice/keyboards",
+        sortOrder: 302
+      },
+      {
+        id: "starter-bsmt-03",
+        zone: "basement",
+        boxCode: "BSMT-03",
+        title: "Networking — Router, Modem & Labeled Ethernet Cables",
+        size: "Small",
+        count: 1,
+        fragile: true,
+        sealed: false,
+        notes: "Pack last so internet stays active until move-out",
+        sortOrder: 303
+      },
+      {
+        id: "starter-bsmt-04",
+        zone: "basement",
+        boxCode: "BSMT-04",
+        title: "Rec Room — Hardcover & Paperback Book Collection",
+        size: "Small",
+        count: 4,
+        fragile: false,
+        sealed: false,
+        notes: "Small boxes only to keep weight under 40 lbs",
+        sortOrder: 304
+      },
+      {
+        id: "starter-bsmt-05",
+        zone: "basement",
+        boxCode: "BSMT-05",
+        title: "Rec Room — Board Games, Tabletop Sets & Accessories",
+        size: "Medium",
+        count: 3,
+        fragile: false,
+        sealed: false,
+        notes: "Stack game boxes flat to prevent crushed corners",
+        sortOrder: 305
+      },
+
+      // Garage
+      {
+        id: "starter-garg-01",
+        zone: "garage",
+        boxCode: "GARG-01",
+        title: "Workbench — Hand Tools, Power Tools & Fasteners",
+        size: "Small",
+        count: 3,
+        fragile: false,
+        sealed: false,
+        notes: "Tape organizer lids shut; keep lithium batteries in cabin",
+        sortOrder: 401
+      },
+      {
+        id: "starter-garg-02",
+        zone: "garage",
+        boxCode: "GARG-02",
+        title: "Garage Storage — Seasonal Decor & Holiday Bins",
+        size: "Large",
+        count: 2,
+        fragile: false,
+        sealed: false,
+        notes: "Label fragile ornaments clearly",
+        sortOrder: 402
+      },
+      {
+        id: "starter-garg-03",
+        zone: "garage",
+        boxCode: "GARG-03",
+        title: "Yard & Utility — Garden Tools & Extension Cords",
+        size: "Medium",
+        count: 2,
+        fragile: false,
+        sealed: false,
+        notes: "Drain any fluids/fuel before loading",
+        sortOrder: 403
+      },
+      {
+        id: "starter-garg-04",
+        zone: "garage",
+        boxCode: "GARG-04",
+        title: "Staging — First-Night Essentials & Cleaning Kit",
+        size: "Medium",
+        count: 1,
+        fragile: false,
+        sealed: false,
+        notes: "Load last at rear of truck for immediate access",
+        sortOrder: 404
+      }
+    ];
+
+    // Application State
+    let state = {
+      boxes: [],
+      activeZoneTab: "all",
+      activeStatusPill: "all",
+      searchQuery: "",
+      hasReceivedInitialSnapshot: false,
+      autoSeedAttempted: false,
+      packerName: localStorage.getItem("moving_packer_name") || "Packer 1",
+      lightbox: {
+        boxId: null,
+        photoIndex: 0
+      }
+    };
+
+    // DOM Elements
+    const syncBadge = document.getElementById("sync-badge");
+    const syncText = document.getElementById("sync-text");
+    const errorBanner = document.getElementById("error-banner");
+    const errorBannerTitle = document.getElementById("error-banner-title");
+    const errorBannerMsg = document.getElementById("error-banner-msg");
+    const zonesGrid = document.getElementById("zones-grid");
+    const starterBanner = document.getElementById("starter-banner");
+    const packerNameInput = document.getElementById("packer-name-input");
+    const searchInput = document.getElementById("search-input");
+    const searchClearBtn = document.getElementById("search-clear-btn");
+    const toastEl = document.getElementById("toast");
+
+    // Initialize Packer Display Name
+    packerNameInput.value = state.packerName;
+    packerNameInput.addEventListener("input", () => {
+      const val = packerNameInput.value.trim() || "Packer";
+      state.packerName = val;
+      localStorage.setItem("moving_packer_name", val);
+    });
+
+    // Toast Helper
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove("show");
+      }, 2600);
+    }
+
+    // Connection Status Helper
+    function setSyncStatus(mode, label) {
+      syncBadge.className = "sync-badge" + (mode ? ` ${mode}` : "");
+      syncText.textContent = label;
+    }
+
+    function showErrorBanner(title, message) {
+      errorBannerTitle.textContent = title;
+      errorBannerMsg.textContent = message;
+      errorBanner.classList.add("visible");
+    }
+
+    function hideErrorBanner() {
+      errorBanner.classList.remove("visible");
+    }
+
+    // Escape HTML for safe rendering
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // Client-side Canvas Image Compression (max 900px, JPEG 0.75)
+    function compressImageToBlob(file, maxDim = 900, quality = 0.75) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type.startsWith("image/")) {
+          reject(new Error("Selected file is not an image."));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            canvas.toBlob(
+              (blob) => {
+                if (blob) resolve(blob);
+                else reject(new Error("Failed to compress image."));
+              },
+              "image/jpeg",
+              quality
+            );
+          };
+          img.onerror = () => reject(new Error("Could not decode image."));
+          img.src = event.target.result;
+        };
+        reader.onerror = () => reject(new Error("Could not read file."));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Upload multiple compressed photos to Firebase Storage & update Firestore doc
+    async function uploadBoxPhotos(boxId, fileList) {
+      const files = Array.from(fileList || []).filter((f) => f.type.startsWith("image/"));
+      if (files.length === 0) return 0;
+
+      setSyncStatus("", `Uploading ${files.length} photo${files.length > 1 ? "s" : ""}...`);
+      let uploadedCount = 0;
+
+      for (const file of files) {
+        try {
+          const compressedBlob = await compressImageToBlob(file, 900, 0.75);
+          const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").replace(/\.[^.]+$/, "") + ".jpg";
+          const storagePath = `box_photos/${boxId}/${Date.now()}_${safeName}`;
+          const storageRef = ref(storage, storagePath);
+
+          await uploadBytes(storageRef, compressedBlob, { contentType: "image/jpeg" });
+          const downloadURL = await getDownloadURL(storageRef);
+
+          const photoMeta = {
+            url: downloadURL,
+            path: storagePath,
+            uploadedAt: Date.now(),
+            uploadedBy: state.packerName || "Packer"
+          };
+
+          await updateDoc(doc(db, COLLECTION_NAME, boxId), {
+            photos: arrayUnion(photoMeta),
+            updatedBy: state.packerName || "Packer",
+            updatedAt: serverTimestamp()
+          });
+
+          uploadedCount += 1;
+        } catch (err) {
+          console.error("Photo upload error:", err);
+          setSyncStatus("error", "Photo Upload Error");
+          showErrorBanner(
+            "Firebase Storage Upload Blocked",
+            `Could not upload "${file.name}". Verify that Firebase Storage is enabled in your project and Storage Security Rules allow read/write access. (${err.message})`
+          );
+        }
+      }
+
+      if (uploadedCount > 0) {
+        setSyncStatus("connected", "Live Sync: Connected");
+        showToast(`Uploaded ${uploadedCount} photo${uploadedCount > 1 ? "s" : ""}`);
+      }
+      return uploadedCount;
+    }
+
+    // Seed Starter Checklist deterministically (avoids duplicates across tabs)
+    async function seedStarterChecklist() {
+      try {
+        setSyncStatus("", "Loading starter checklist...");
+        const batch = writeBatch(db);
+        const packer = state.packerName || "Packer";
+
+        STARTER_BOXES.forEach((item) => {
+          const refDoc = doc(db, COLLECTION_NAME, item.id);
+          batch.set(refDoc, {
+            zone: item.zone,
+            boxCode: item.boxCode,
+            title: item.title,
+            size: item.size,
+            count: item.count,
+            fragile: item.fragile,
+            sealed: item.sealed,
+            notes: item.notes,
+            photos: [],
+            sortOrder: item.sortOrder,
+            updatedBy: packer,
+            updatedAt: serverTimestamp()
+          });
+        });
+
+        await batch.commit();
+        hideErrorBanner();
+        setSyncStatus("connected", "Live Sync: Connected");
+        showToast("Loaded 20 starter boxes across 4 zones");
+      } catch (err) {
+        console.error("Error seeding starter boxes:", err);
+        setSyncStatus("error", "Offline or Rules Error");
+        showErrorBanner(
+          "Firestore Write Blocked",
+          `Unable to save starter checklist to Firestore. Check your Firestore Security Rules in the Firebase Console. (${err.message})`
+        );
+      }
+    }
+
+    // Reset entire checklist back to starter state
+    async function resetToStarterChecklist() {
+      try {
+        setSyncStatus("", "Resetting checklist...");
+        // Delete any attached photos from Storage first
+        for (const box of state.boxes) {
+          if (Array.isArray(box.photos)) {
+            for (const p of box.photos) {
+              if (p.path) {
+                try {
+                  await deleteObject(ref(storage, p.path));
+                } catch (_) {
+                  // Ignore if already removed
+                }
+              }
+            }
+          }
+        }
+
+        const batch = writeBatch(db);
+        state.boxes.forEach((box) => {
+          batch.delete(doc(db, COLLECTION_NAME, box.id));
+        });
+
+        const packer = state.packerName || "Packer";
+        STARTER_BOXES.forEach((item) => {
+          batch.set(doc(db, COLLECTION_NAME, item.id), {
+            zone: item.zone,
+            boxCode: item.boxCode,
+            title: item.title,
+            size: item.size,
+            count: item.count,
+            fragile: item.fragile,
+            sealed: item.sealed,
+            notes: item.notes,
+            photos: [],
+            sortOrder: item.sortOrder,
+            updatedBy: packer,
+            updatedAt: serverTimestamp()
+          });
+        });
+
+        await batch.commit();
+        setSyncStatus("connected", "Live Sync: Connected");
+        showToast("Checklist reset to starter list");
+      } catch (err) {
+        console.error("Reset error:", err);
+        setSyncStatus("error", "Reset Failed");
+        showErrorBanner("Reset Failed", err.message);
+      }
+    }
+
+    // Subscribe to Real-Time Firestore Updates
+    onSnapshot(
+      boxesCol,
+      (snapshot) => {
+        hideErrorBanner();
+        setSyncStatus("connected", "Live Sync: Connected");
+
+        const loaded = [];
+        snapshot.forEach((docSnap) => {
+          const data = docSnap.data();
+          loaded.push({
+            id: docSnap.id,
+            zone: data.zone || "main",
+            boxCode: data.boxCode || "BOX-01",
+            title: data.title || "Untitled Box",
+            size: data.size || "Medium",
+            count: Math.max(1, parseInt(data.count, 10) || 1),
+            fragile: Boolean(data.fragile),
+            sealed: Boolean(data.sealed),
+            notes: data.notes || "",
+            photos: Array.isArray(data.photos) ? data.photos : [],
+            sortOrder: typeof data.sortOrder === "number" ? data.sortOrder : 9999,
+            updatedBy: data.updatedBy || ""
+          });
+        });
+
+        loaded.sort((a, b) => {
+          if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
+          return a.boxCode.localeCompare(b.boxCode, undefined, { numeric: true });
+        });
+
+        state.boxes = loaded;
+
+        // Auto-seed safely on very first load if database is brand new & empty
+        if (!state.hasReceivedInitialSnapshot) {
+          state.hasReceivedInitialSnapshot = true;
+          if (loaded.length === 0 && !state.autoSeedAttempted) {
+            state.autoSeedAttempted = true;
+            seedStarterChecklist();
+            return;
+          }
+        }
+
+        renderAll();
+
+        // Keep Lightbox in sync if currently open
+        if (state.lightbox.boxId) {
+          renderLightbox();
+        }
+      },
+      (error) => {
+        console.error("Firestore onSnapshot error:", error);
+        setSyncStatus("error", "Offline or Rules Error");
+        showErrorBanner(
+          "Live Sync Disconnected — Check Firestore Rules",
+          `Could not connect to Firestore collection "${COLLECTION_NAME}". Ensure Firestore is created in your Firebase project and Security Rules permit read/write access. (${error.message})`
+        );
+      }
+    );
+
+    // Suggest next sequential box code for a zone
+    function getNextBoxCode(zoneKey) {
+      const prefix = ZONES[zoneKey]?.prefix || "BOX";
+      const zoneBoxes = state.boxes.filter((b) => b.zone === zoneKey);
+      let maxNum = 0;
+      zoneBoxes.forEach((b) => {
+        const match = (b.boxCode || "").match(/(\d+)$/);
+        if (match) {
+          const n = parseInt(match[1], 10);
+          if (n > maxNum) maxNum = n;
+        }
+      });
+      return `${prefix}-${String(maxNum + 1).padStart(2, "0")}`;
+    }
+
+    // Update Top KPI Cards & 4-Zone Quick-Jump Strip
+    function updateMetrics() {
+      let totalBoxes = 0;
+      let sealedBoxes = 0;
+      let fragileBoxes = 0;
+      let fragileSealed = 0;
+      let totalPhotos = 0;
+      let boxesWithPhotos = 0;
+
+      const perZone = {
+        main: { total: 0, sealed: 0 },
+        upper: { total: 0, sealed: 0 },
+        basement: { total: 0, sealed: 0 },
+        garage: { total: 0, sealed: 0 }
+      };
+
+      state.boxes.forEach((box) => {
+        const cnt = Math.max(1, parseInt(box.count, 10) || 1);
+        totalBoxes += cnt;
+        if (box.sealed) sealedBoxes += cnt;
+
+        if (box.fragile) {
+          fragileBoxes += cnt;
+          if (box.sealed) fragileSealed += cnt;
+        }
+
+        if (box.photos && box.photos.length > 0) {
+          totalPhotos += box.photos.length;
+          boxesWithPhotos += 1;
+        }
+
+        if (perZone[box.zone]) {
+          perZone[box.zone].total += cnt;
+          if (box.sealed) perZone[box.zone].sealed += cnt;
+        }
+      });
+
+      const pct = totalBoxes > 0 ? Math.round((sealedBoxes / totalBoxes) * 100) : 0;
+
+      document.getElementById("kpi-total-boxes").textContent = totalBoxes;
+      document.getElementById("kpi-entry-count").textContent = `${state.boxes.length} entries`;
+      document.getElementById("kpi-sealed-boxes").textContent = sealedBoxes;
+      document.getElementById("kpi-remaining-boxes").textContent = `${Math.max(0, totalBoxes - sealedBoxes)} remaining`;
+      document.getElementById("kpi-percent").textContent = `${pct}%`;
+      document.getElementById("kpi-progress-bar").style.width = `${pct}%`;
+      document.getElementById("kpi-fragile-boxes").textContent = fragileBoxes;
+      document.getElementById("kpi-fragile-sealed").textContent = `${fragileSealed} sealed`;
+      document.getElementById("kpi-photo-count").textContent = totalPhotos;
+      document.getElementById("kpi-boxes-with-photos").textContent = `${boxesWithPhotos} box${boxesWithPhotos === 1 ? "" : "es"}`;
+
+      Object.keys(perZone).forEach((zKey) => {
+        const { total, sealed } = perZone[zKey];
+        const zPct = total > 0 ? Math.round((sealed / total) * 100) : 0;
+        const countEl = document.getElementById(`strip-count-${zKey}`);
+        const barEl = document.getElementById(`strip-bar-${zKey}`);
+        if (countEl) countEl.textContent = `${sealed} / ${total}`;
+        if (barEl) barEl.style.width = `${zPct}%`;
+      });
+    }
+
+    // Check if box matches active status pill & search query
+    function matchesFilters(box) {
+      if (state.activeStatusPill === "open" && box.sealed) return false;
+      if (state.activeStatusPill === "sealed" && !box.sealed) return false;
+      if (state.activeStatusPill === "fragile" && !box.fragile) return false;
+      if (state.activeStatusPill === "photos" && (!box.photos || box.photos.length === 0)) return false;
+
+      if (state.searchQuery.trim() !== "") {
+        const q = state.searchQuery.trim().toLowerCase();
+        const haystack = [
+          box.boxCode,
+          box.title,
+          box.notes,
+          box.size,
+          ZONES[box.zone]?.name,
+          box.updatedBy
+        ]
+          .join(" ")
+          .toLowerCase();
+        if (!haystack.includes(q)) return false;
+      }
+      return true;
+    }
+
+    // Render Single Box Card HTML
+    function renderBoxCard(box) {
+      const photos = Array.isArray(box.photos) ? box.photos : [];
+      const sizeOptions = BOX_SIZES.map(
+        (s) => `<option value="${s}" ${box.size === s ? "selected" : ""}>${s}</option>`
+      ).join("");
+
+      const thumbsHtml = photos
+        .map(
+          (p, idx) => `
+          <button type="button" class="photo-thumb-btn" data-action="open-lightbox" data-photo-idx="${idx}" title="Inspect photo ${idx + 1}">
+            <img src="${escapeHtml(p.url)}" alt="${escapeHtml(box.boxCode)} photo ${idx + 1}" loading="lazy" />
+          </button>
+        `
+        )
+        .join("");
+
+      return `
+        <article class="box-card ${box.sealed ? "sealed" : ""}" data-box-id="${escapeHtml(box.id)}">
+          <div class="box-top-row">
+            <button type="button" class="seal-checkbox" data-action="toggle-sealed" aria-label="Toggle sealed status" title="${box.sealed ? "Mark In-Progress" : "Mark Sealed"}">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </button>
+
+            <div class="box-main-info">
+              <div class="box-meta-row">
+                <input type="text" class="box-id-input" data-action="edit-code" value="${escapeHtml(box.boxCode)}" aria-label="Box Label ID" />
+
+                <select class="size-select" data-action="edit-size" aria-label="Box Size">
+                  ${sizeOptions}
+                </select>
+
+                <div class="stepper" title="Number of boxes in this group">
+                  <button type="button" data-action="dec-count" aria-label="Decrease box count">&minus;</button>
+                  <span>${box.count}x</span>
+                  <button type="button" data-action="inc-count" aria-label="Increase box count">+</button>
+                </div>
+
+                <button type="button" class="fragile-btn ${box.fragile ? "active" : ""}" data-action="toggle-fragile">
+                  &#9888; Fragile
+                </button>
+
+                <span class="status-tag ${box.sealed ? "sealed" : "open"}">
+                  ${box.sealed ? "Sealed" : "In-Progress"}
+                </span>
+              </div>
+
+              <input type="text" class="box-title-input" data-action="edit-title" value="${escapeHtml(box.title)}" aria-label="Box contents" />
+              <input type="text" class="box-notes-input" data-action="edit-notes" value="${escapeHtml(box.notes)}" placeholder="Add handling or unpacking note..." aria-label="Box notes" />
+            </div>
+          </div>
+
+          <div class="box-bottom-row">
+            <div class="photo-strip">
+              ${thumbsHtml}
+              <label class="add-photo-label no-print" title="Snap or attach photo of box contents">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                  <circle cx="12" cy="13" r="4"></circle>
+                </svg>
+                <span>+ Photo${photos.length > 0 ? ` (${photos.length})` : ""}</span>
+                <input type="file" accept="image/*" multiple data-action="attach-photo" hidden />
+              </label>
+            </div>
+
+            <div class="box-footer-right">
+              ${box.updatedBy ? `<span class="updated-by">Updated by ${escapeHtml(box.updatedBy)}</span>` : ""}
+              <button type="button" class="delete-box-btn no-print" data-action="delete-box" title="Delete box entry" aria-label="Delete box">&#128465;</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    // Render Zone Sections
+    function renderZones() {
+      if (state.boxes.length === 0 && state.hasReceivedInitialSnapshot) {
+        starterBanner.classList.add("visible");
+        zonesGrid.innerHTML = "";
+        return;
+      } else {
+        starterBanner.classList.remove("visible");
+      }
+
+      const zoneKeys = state.activeZoneTab === "all"
+        ? ["main", "upper", "basement", "garage"]
+        : [state.activeZoneTab];
+
+      const htmlParts = zoneKeys.map((zKey) => {
+        const zMeta = ZONES[zKey];
+        const allZoneBoxes = state.boxes.filter((b) => b.zone === zKey);
+        const filteredBoxes = allZoneBoxes.filter(matchesFilters);
+
+        const totalCount = allZoneBoxes.reduce((sum, b) => sum + b.count, 0);
+        const sealedCount = allZoneBoxes.reduce((sum, b) => sum + (b.sealed ? b.count : 0), 0);
+
+        const cardsHtml = filteredBoxes.length > 0
+          ? filteredBoxes.map((b) => renderBoxCard(b)).join("")
+          : `<div class="zone-empty">No boxes match your current filter in ${zMeta.name}.</div>`;
+
+        return `
+          <section class="zone-section" id="zone-sec-${zKey}">
+            <div class="zone-header ${zKey}">
+              <div class="zone-header-left">
+                <div class="zone-title-row">
+                  <h2 class="zone-title">${zMeta.name}</h2>
+                  <span class="tape-badge ${zKey}">${zMeta.tapeLabel}</span>
+                </div>
+                <span class="zone-subtitle">${zMeta.roomsDesc}</span>
+              </div>
+
+              <div class="zone-header-right">
+                <span class="zone-count-pill mono">${sealedCount} / ${totalCount} sealed</span>
+                <button type="button" class="btn btn-sm no-print" data-zone-add="${zKey}">+ Box</button>
+              </div>
+            </div>
+
+            <div class="zone-body">
+              ${cardsHtml}
+            </div>
+          </section>
+        `;
+      });
+
+      zonesGrid.innerHTML = htmlParts.join("");
+    }
+
+    function renderAll() {
+      updateMetrics();
+      renderZones();
+    }
+
+    // Firestore Update Helper
+    async function patchBox(boxId, updates) {
+      try {
+        await updateDoc(doc(db, COLLECTION_NAME, boxId), {
+          ...updates,
+          updatedBy: state.packerName || "Packer",
+          updatedAt: serverTimestamp()
+        });
+      } catch (err) {
+        console.error("Firestore update error:", err);
+        setSyncStatus("error", "Sync Error");
+        showErrorBanner("Could Not Save Change", err.message);
+      }
+    }
+
+    // Event Delegation on Zones Grid
+    zonesGrid.addEventListener("click", async (e) => {
+      // Quick "+ Box" button inside zone header
+      const zoneAddBtn = e.target.closest("[data-zone-add]");
+      if (zoneAddBtn) {
+        openAddBoxModal(zoneAddBtn.dataset.zoneAdd);
+        return;
+      }
+
+      const actionEl = e.target.closest("[data-action]");
+      if (!actionEl) return;
+
+      const cardEl = actionEl.closest("[data-box-id]");
+      if (!cardEl) return;
+
+      const boxId = cardEl.dataset.boxId;
+      const box = state.boxes.find((b) => b.id === boxId);
+      if (!box) return;
+
+      const action = actionEl.dataset.action;
+
+      if (action === "toggle-sealed") {
+        const nextSealed = !box.sealed;
+        await patchBox(boxId, { sealed: nextSealed });
+        showToast(nextSealed ? `${box.boxCode} marked Sealed` : `${box.boxCode} reopened`);
+      } else if (action === "inc-count") {
+        await patchBox(boxId, { count: Math.min(50, box.count + 1) });
+      } else if (action === "dec-count") {
+        await patchBox(boxId, { count: Math.max(1, box.count - 1) });
+      } else if (action === "toggle-fragile") {
+        await patchBox(boxId, { fragile: !box.fragile });
+      } else if (action === "open-lightbox") {
+        const idx = parseInt(actionEl.dataset.photoIdx || "0", 10);
+        openLightbox(boxId, idx);
+      } else if (action === "delete-box") {
+        openConfirmModal(
+          "Delete Box Entry",
+          `Remove "${box.boxCode} — ${box.title}" and any attached photos for all users?`,
+          async () => {
+            try {
+              if (Array.isArray(box.photos)) {
+                for (const p of box.photos) {
+                  if (p.path) {
+                    try {
+                      await deleteObject(ref(storage, p.path));
+                    } catch (_) {}
+                  }
+                }
+              }
+              await deleteDoc(doc(db, COLLECTION_NAME, boxId));
+              showToast(`Deleted ${box.boxCode}`);
+            } catch (err) {
+              showErrorBanner("Delete Failed", err.message);
+            }
+          }
+        );
+      }
+    });
+
+    zonesGrid.addEventListener("change", async (e) => {
+      const actionEl = e.target.closest("[data-action]");
+      if (!actionEl) return;
+
+      const cardEl = actionEl.closest("[data-box-id]");
+      if (!cardEl) return;
+
+      const boxId = cardEl.dataset.boxId;
+      const box = state.boxes.find((b) => b.id === boxId);
+      if (!box) return;
+
+      const action = actionEl.dataset.action;
+
+      if (action === "attach-photo") {
+        const label = actionEl.closest(".add-photo-label");
+        if (label) label.classList.add("uploading");
+        await uploadBoxPhotos(boxId, actionEl.files);
+        actionEl.value = "";
+        if (label) label.classList.remove("uploading");
+      } else if (action === "edit-code") {
+        const val = actionEl.value.trim().toUpperCase();
+        if (val && val !== box.boxCode) {
+          await patchBox(boxId, { boxCode: val });
+          showToast(`Updated ID to ${val}`);
+        }
+      } else if (action === "edit-size") {
+        await patchBox(boxId, { size: actionEl.value });
+      } else if (action === "edit-title") {
+        const val = actionEl.value.trim();
+        if (val && val !== box.title) {
+          await patchBox(boxId, { title: val });
+        }
+      } else if (action === "edit-notes") {
+        const val = actionEl.value.trim();
+        if (val !== box.notes) {
+          await patchBox(boxId, { notes: val });
+        }
+      }
+    });
+
+    // Zone Tabs
+    document.getElementById("zone-tabs").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-zone-tab]");
+      if (!btn) return;
+      state.activeZoneTab = btn.dataset.zoneTab;
+      document.querySelectorAll(".filter-tab").forEach((el) => {
+        el.classList.toggle("active", el.dataset.zoneTab === state.activeZoneTab);
+      });
+      renderZones();
+    });
+
+    // Quick-Jump Strip Cards
+    document.querySelectorAll("[data-jump-zone]").forEach((card) => {
+      card.addEventListener("click", () => {
+        const z = card.dataset.jumpZone;
+        state.activeZoneTab = "all";
+        document.querySelectorAll(".filter-tab").forEach((el) => {
+          el.classList.toggle("active", el.dataset.zoneTab === "all");
+        });
+        renderZones();
+        const target = document.getElementById(`zone-sec-${z}`);
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
+
+    // Status Pills
+    document.getElementById("status-pills").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-status-pill]");
+      if (!btn) return;
+      state.activeStatusPill = btn.dataset.statusPill;
+      document.querySelectorAll(".status-pill").forEach((el) => {
+        el.classList.toggle("active", el.dataset.statusPill === state.activeStatusPill);
+      });
+      renderZones();
+    });
+
+    // Search Input
+    searchInput.addEventListener("input", () => {
+      state.searchQuery = searchInput.value;
+      searchClearBtn.classList.toggle("visible", state.searchQuery.length > 0);
+      renderZones();
+    });
+
+    searchClearBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      state.searchQuery = "";
+      searchClearBtn.classList.remove("visible");
+      renderZones();
+    });
+
+    // Modal Helpers
+    function openModal(id) {
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+      btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
+    });
+
+    document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
+      backdrop.addEventListener("click", (e) => {
+        if (e.target === backdrop) backdrop.classList.remove("open");
+      });
+    });
+
+    // Add Box Modal Logic
+    const newBoxZoneSelect = document.getElementById("new-box-zone");
+    const newBoxCodeInput = document.getElementById("new-box-code");
+
+    function openAddBoxModal(defaultZone = "main") {
+      document.getElementById("add-box-form").reset();
+      newBoxZoneSelect.value = defaultZone;
+      newBoxCodeInput.value = getNextBoxCode(defaultZone);
+      openModal("add-box-modal");
+    }
+
+    newBoxZoneSelect.addEventListener("change", () => {
+      newBoxCodeInput.value = getNextBoxCode(newBoxZoneSelect.value);
+    });
+
+    document.getElementById("open-add-modal-btn").addEventListener("click", () => openAddBoxModal("main"));
+    document.getElementById("banner-add-box-btn").addEventListener("click", () => openAddBoxModal("main"));
+
+    document.getElementById("add-box-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const submitBtn = document.getElementById("submit-new-box-btn");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Saving...";
+
+      try {
+        const zone = newBoxZoneSelect.value;
+        const boxCode = newBoxCodeInput.value.trim().toUpperCase() || getNextBoxCode(zone);
+        const title = document.getElementById("new-box-title").value.trim();
+        const size = document.getElementById("new-box-size").value;
+        const count = Math.max(1, parseInt(document.getElementById("new-box-count").value, 10) || 1);
+        const notes = document.getElementById("new-box-notes").value.trim();
+        const fragile = document.getElementById("new-box-fragile").checked;
+        const sealed = document.getElementById("new-box-sealed").checked;
+        const photoFiles = document.getElementById("new-box-photos").files;
+
+        const newId = `box-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+        const maxSort = state.boxes.reduce((max, b) => Math.max(max, b.sortOrder || 0), 500);
+
+        await setDoc(doc(db, COLLECTION_NAME, newId), {
+          zone,
+          boxCode,
+          title,
+          size,
+          count,
+          fragile,
+          sealed,
+          notes,
+          photos: [],
+          sortOrder: maxSort + 1,
+          updatedBy: state.packerName || "Packer",
+          updatedAt: serverTimestamp()
+        });
+
+        closeModal("add-box-modal");
+        showToast(`Added ${boxCode}`);
+
+        if (photoFiles && photoFiles.length > 0) {
+          await uploadBoxPhotos(newId, photoFiles);
+        }
+      } catch (err) {
+        console.error("Error adding box:", err);
+        showErrorBanner("Failed to Add Box", err.message);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Save Box to Cloud";
+      }
+    });
+
+    // Confirmation Modal Logic
+    let pendingConfirmFn = null;
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById("confirm-modal-title").textContent = title;
+      document.getElementById("confirm-modal-message").textContent = message;
+      pendingConfirmFn = onConfirm;
+      openModal("confirm-modal");
+    }
+
+    document.getElementById("confirm-modal-ok").addEventListener("click", async () => {
+      closeModal("confirm-modal");
+      if (typeof pendingConfirmFn === "function") {
+        await pendingConfirmFn();
+        pendingConfirmFn = null;
+      }
+    });
+
+    document.getElementById("load-starter-btn").addEventListener("click", seedStarterChecklist);
+
+    document.getElementById("reset-starter-btn").addEventListener("click", () => {
+      openConfirmModal(
+        "Reset Shared Checklist?",
+        "This will replace all current boxes and attached photos across all connected devices with the default 20-box starter checklist.",
+        resetToStarterChecklist
+      );
+    });
+
+    // Full-Screen Photo Lightbox Logic
+    const lightboxModal = document.getElementById("lightbox-modal");
+    const lbImage = document.getElementById("lb-image");
+    const lbTitle = document.getElementById("lb-title");
+    const lbSubtitle = document.getElementById("lb-subtitle");
+    const lbCounter = document.getElementById("lb-counter");
+    const lbPrevBtn = document.getElementById("lb-prev-btn");
+    const lbNextBtn = document.getElementById("lb-next-btn");
+
+    function renderLightbox() {
+      const { boxId, photoIndex } = state.lightbox;
+      const box = state.boxes.find((b) => b.id === boxId);
+      if (!box || !box.photos || box.photos.length === 0) {
+        closeLightbox();
+        return;
+      }
+      const safeIndex = Math.max(0, Math.min(photoIndex, box.photos.length - 1));
+      state.lightbox.photoIndex = safeIndex;
+      const photo = box.photos[safeIndex];
+
+      lbImage.src = photo.url;
+      lbTitle.textContent = `${box.boxCode} — ${box.title}`;
+      const dateStr = photo.uploadedAt ? new Date(photo.uploadedAt).toLocaleString() : "";
+      lbSubtitle.textContent = `Uploaded by ${photo.uploadedBy || "Packer"}${dateStr ? ` • ${dateStr}` : ""}`;
+      lbCounter.textContent = `${safeIndex + 1} / ${box.photos.length}`;
+
+      lbPrevBtn.style.display = box.photos.length > 1 ? "flex" : "none";
+      lbNextBtn.style.display = box.photos.length > 1 ? "flex" : "none";
+    }
+
+    function openLightbox(boxId, photoIndex = 0) {
+      state.lightbox.boxId = boxId;
+      state.lightbox.photoIndex = photoIndex;
+      renderLightbox();
+      lightboxModal.classList.add("open");
+    }
+
+    function closeLightbox() {
+      state.lightbox.boxId = null;
+      lightboxModal.classList.remove("open");
+      lbImage.src = "";
+    }
+
+    document.getElementById("lb-close-btn").addEventListener("click", closeLightbox);
+    lightboxModal.addEventListener("click", (e) => {
+      if (e.target === lightboxModal) closeLightbox();
+    });
+
+    lbPrevBtn.addEventListener("click", () => {
+      const box = state.boxes.find((b) => b.id === state.lightbox.boxId);
+      if (!box || box.photos.length <= 1) return;
+      state.lightbox.photoIndex = (state.lightbox.photoIndex - 1 + box.photos.length) % box.photos.length;
+      renderLightbox();
+    });
+
+    lbNextBtn.addEventListener("click", () => {
+      const box = state.boxes.find((b) => b.id === state.lightbox.boxId);
+      if (!box || box.photos.length <= 1) return;
+      state.lightbox.photoIndex = (state.lightbox.photoIndex + 1) % box.photos.length;
+      renderLightbox();
+    });
+
+    document.getElementById("lb-delete-btn").addEventListener("click", async () => {
+      const { boxId, photoIndex } = state.lightbox;
+      const box = state.boxes.find((b) => b.id === boxId);
+      if (!box || !box.photos[photoIndex]) return;
+
+      const photoToRemove = box.photos[photoIndex];
+      try {
+        if (photoToRemove.path) {
+          try {
+            await deleteObject(ref(storage, photoToRemove.path));
+          } catch (_) {}
+        }
+        await updateDoc(doc(db, COLLECTION_NAME, boxId), {
+          photos: arrayRemove(photoToRemove),
+          updatedBy: state.packerName || "Packer",
+          updatedAt: serverTimestamp()
+        });
+        showToast("Photo deleted");
+      } catch (err) {
+        showErrorBanner("Could Not Delete Photo", err.message);
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (!lightboxModal.classList.contains("open")) return;
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft") lbPrevBtn.click();
+      if (e.key === "ArrowRight") lbNextBtn.click();
+    });
+
+    // Export Manifest & CSV Generation
+    function buildPlainTextManifest() {
+      const totalBoxes = state.boxes.reduce((s, b) => s + b.count, 0);
+      const sealedBoxes = state.boxes.reduce((s, b) => s + (b.sealed ? b.count : 0), 0);
+
+      const lines = [
+        "MOVING BOX & PACKING MANIFEST",
+        `Generated: ${new Date().toLocaleString()}`,
+        `Summary: ${sealedBoxes} of ${totalBoxes} boxes sealed (${totalBoxes > 0 ? Math.round((sealedBoxes / totalBoxes) * 100) : 0}%)`,
+        "========================================================================"
+      ];
+
+      ["main", "upper", "basement", "garage"].forEach((zKey) => {
+        const zMeta = ZONES[zKey];
+        const zBoxes = state.boxes.filter((b) => b.zone === zKey);
+        const zTotal = zBoxes.reduce((s, b) => s + b.count, 0);
+        const zSealed = zBoxes.reduce((s, b) => s + (b.sealed ? b.count : 0), 0);
+
+        lines.push("");
+        lines.push(`[ ${zMeta.name.toUpperCase()} — ${zMeta.tapeLabel} ] (${zSealed}/${zTotal} sealed)`);
+        lines.push("------------------------------------------------------------------------");
+
+        if (zBoxes.length === 0) {
+          lines.push("  (No boxes logged)");
+        } else {
+          zBoxes.forEach((b) => {
+            const status = b.sealed ? "[SEALED]" : "[OPEN]  ";
+            const fragileTag = b.fragile ? " | FRAGILE" : "";
+            const photoTag = b.photos && b.photos.length > 0 ? ` | ${b.photos.length} photo(s)` : "";
+            lines.push(`${status} ${b.boxCode.padEnd(8)} | ${b.count}x ${b.size.padEnd(9)} | ${b.title}${fragileTag}${photoTag}`);
+            if (b.notes) {
+              lines.push(`                  Note: ${b.notes}`);
+            }
+          });
+        }
+      });
+
+      return lines.join("\n");
+    }
+
+    function buildCsvManifest() {
+      const headers = ["Zone", "Tape Color", "Box ID", "Contents", "Size", "Box Count", "Fragile", "Status", "Photos", "Notes", "Last Updated By"];
+      const rows = state.boxes.map((b) => {
+        const zMeta = ZONES[b.zone] || ZONES.main;
+        return [
+          zMeta.name,
+          zMeta.tapeLabel,
+          b.boxCode,
+          b.title,
+          b.size,
+          b.count,
+          b.fragile ? "Yes" : "No",
+          b.sealed ? "Sealed" : "In-Progress",
+          (b.photos || []).length,
+          b.notes || "",
+          b.updatedBy || ""
+        ]
+          .map((val) => `"${String(val).replace(/"/g, '""')}"`)
+          .join(",");
+      });
+      return [headers.join(","), ...rows].join("\n");
+    }
+
+    document.getElementById("open-export-btn").addEventListener("click", () => {
+      document.getElementById("manifest-output").value = buildPlainTextManifest();
+      openModal("export-modal");
+    });
+
+    document.getElementById("copy-manifest-btn").addEventListener("click", () => {
+      const ta = document.getElementById("manifest-output");
+      ta.select();
+      ta.setSelectionRange(0, 99999);
+      try {
+        document.execCommand("copy");
+        showToast("Manifest copied to clipboard");
+      } catch (_) {
+        showToast("Press Ctrl+C / Cmd+C to copy");
+      }
+    });
+
+    document.getElementById("download-csv-btn").addEventListener("click", () => {
+      const csv = buildCsvManifest();
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Moving_Box_Manifest.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Downloaded Moving_Box_Manifest.csv");
+    });
+
+    document.getElementById("print-manifest-btn").addEventListener("click", () => {
+      closeModal("export-modal");
+      window.print();
+    });
+  </script>
+</body>
+</html>
