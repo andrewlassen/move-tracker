@@ -2,81 +2,105 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
   <title>Moving Box & Packing Checklist — Live Multi-User Tracker</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-page: #f4f6f9;
+      --bg-page: #f2f4f7;
       --bg-card: #ffffff;
-      --bg-subtle: #f8fafc;
-      --text-main: #0f172a;
-      --text-muted: #475569;
-      --text-light: #64748b;
-      --border-color: #e2e8f0;
-      --border-strong: #cbd5e1;
+      --bg-subtle: #f7f8fa;
+      --field: #f4f5f8;
+      --text-main: #101828;
+      --text-muted: #475467;
+      --text-light: #667085;
+      --border-color: #e4e7ec;
+      --border-strong: #d0d5dd;
+      --ink: #101828;
+      --ink-text: #ffffff;
+      --ok: #059669;
+      --ok-bg: #d1fae5;
+      --ok-text: #065f46;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --info: #2563eb;
 
-      /* Zone Colors */
-      --main-color: #059669;
-      --main-bg: #ecfdf5;
-      --main-border: #a7f3d0;
-
-      --uppr-color: #2563eb;
-      --uppr-bg: #eff6ff;
-      --uppr-border: #bfdbfe;
-
-      --bsmt-color: #d97706;
-      --bsmt-bg: #fffbeb;
-      --bsmt-border: #fde68a;
-
-      --garg-color: #7c3aed;
-      --garg-bg: #f5f3ff;
-      --garg-border: #ddd6fe;
+      /* Zone colors: Main = green, Basement = blue, Upper = yellow/orange, Garage = brown/pink */
+      --main-color: #15803d; --main-light: #22c55e; --main-bg: #ecfdf3; --main-border: #86efac;
+      --bsmt-color: #1d4ed8; --bsmt-light: #38bdf8; --bsmt-bg: #eff6ff; --bsmt-border: #93c5fd;
+      --uppr-color: #d97706; --uppr-light: #facc15; --uppr-bg: #fffbeb; --uppr-border: #fde047;
+      --garg-color: #78350f; --garg-light: #db2777; --garg-bg: #fdf2f8; --garg-border: #f9a8d4;
 
       --danger-color: #dc2626;
       --danger-bg: #fef2f2;
       --danger-border: #fecaca;
 
-      --radius-sm: 8px;
-      --radius-md: 12px;
-      --radius-lg: 16px;
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
-      --shadow-lg: 0 20px 35px rgba(15, 23, 42, 0.22);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+      --shadow-md: 0 6px 16px rgba(16, 24, 40, 0.09);
+      --shadow-lg: 0 24px 48px rgba(16, 24, 40, 0.28);
+      --tap: 44px;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-page: #0c1017;
+        --bg-card: #151b25;
+        --bg-subtle: #1a2230;
+        --field: #1b2330;
+        --text-main: #eef1f6;
+        --text-muted: #a9b3c4;
+        --text-light: #8793a8;
+        --border-color: #263041;
+        --border-strong: #354258;
+        --ink: #eef1f6;
+        --ink-text: #101828;
+        --ok: #10b981;
+        --ok-bg: #0f3a2c;
+        --ok-text: #6ee7b7;
+        --warn-bg: #3a2a0c;
+        --warn-text: #fcd34d;
+        --info: #60a5fa;
+        --main-bg: #11261b; --main-border: #1f5a3a;
+        --bsmt-bg: #112038; --bsmt-border: #1e3f78;
+        --uppr-bg: #2c2410; --uppr-border: #6b5311;
+        --garg-bg: #2a1624; --garg-border: #6b2a4d;
+        --garg-color: #d6a77a;
+        --danger-bg: #2d1416;
+        --danger-border: #5c2326;
+        --danger-color: #f87171;
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+        --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.45);
+      }
     }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { -webkit-text-size-adjust: 100%; scroll-padding-top: 90px; }
 
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg-page);
+      font-family: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg-page);
       color: var(--text-main);
       line-height: 1.45;
       min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       -webkit-font-smoothing: antialiased;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
     }
 
-    .mono {
-      font-family: 'JetBrains Mono', monospace;
-    }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--info); outline-offset: 2px; }
 
-    button, input, select, textarea {
-      font-family: inherit;
-    }
-
-    button {
-      cursor: pointer;
-    }
-
-    /* Layout Container */
     .container {
       width: 100%;
       max-width: 1360px;
@@ -88,39 +112,18 @@
     .app-header {
       background: var(--bg-card);
       border-bottom: 1px solid var(--border-color);
-      padding: 16px 0;
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      box-shadow: var(--shadow-sm);
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 0 12px;
     }
 
-    .header-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .title-group {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .title-badges {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
+    .header-top { display: flex; flex-direction: column; gap: 12px; }
+    .title-group { display: flex; flex-direction: column; gap: 6px; }
+    .title-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
 
     .app-title {
-      font-size: 1.35rem;
+      font-size: 1.25rem;
       font-weight: 800;
       letter-spacing: -0.02em;
-      color: var(--text-main);
+      line-height: 1.2;
     }
 
     .sync-badge {
@@ -131,72 +134,51 @@
       font-weight: 700;
       padding: 4px 10px;
       border-radius: 999px;
-      background: #f1f5f9;
-      color: #475569;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
       border: 1px solid var(--border-color);
     }
-
-    .sync-badge.connected {
-      background: #ecfdf5;
-      color: #065f46;
-      border-color: #a7f3d0;
-    }
-
-    .sync-badge.error {
-      background: #fef2f2;
-      color: #991b1b;
-      border-color: #fecaca;
-    }
-
-    .sync-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #94a3b8;
-    }
-
-    .sync-badge.connected .sync-dot {
-      background: #10b981;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
-    }
-
-    .sync-badge.error .sync-dot {
-      background: #ef4444;
-    }
+    .sync-badge.connected { background: var(--ok-bg); color: var(--ok-text); border-color: transparent; }
+    .sync-badge.error { background: var(--danger-bg); color: var(--danger-color); border-color: var(--danger-border); }
+    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; }
+    .sync-badge.connected .sync-dot { background: var(--ok); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22); }
+    .sync-badge.error .sync-dot { background: var(--danger-color); }
 
     .header-actions {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin: 0 -16px;
+      padding: 2px 16px;
     }
+    .header-actions::-webkit-scrollbar { display: none; }
+    .header-actions > * { flex-shrink: 0; }
 
     .packer-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: var(--bg-subtle);
+      background: var(--field);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-sm);
-      padding: 5px 10px;
-      font-size: 0.8rem;
+      padding: 0 12px;
+      min-height: 40px;
+      font-size: 0.82rem;
       font-weight: 600;
       color: var(--text-muted);
     }
-
     .packer-pill input {
       border: none;
       background: transparent;
       font-weight: 700;
       color: var(--text-main);
-      width: 95px;
+      width: 110px;
       outline: none;
-      font-size: 0.8rem;
+      font-size: 0.9rem;
     }
-
-    .packer-pill input:focus {
-      border-bottom: 1px solid #0f172a;
-    }
+    .packer-pill:focus-within { border-color: var(--ink); }
 
     /* Buttons */
     .btn {
@@ -204,348 +186,173 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 8px 13px;
+      min-height: 40px;
+      padding: 0 14px;
       border-radius: var(--radius-sm);
-      font-size: 0.82rem;
+      font-size: 0.86rem;
       font-weight: 600;
       border: 1px solid var(--border-strong);
       background: var(--bg-card);
       color: var(--text-main);
-      transition: all 0.15s ease;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
       white-space: nowrap;
     }
+    .btn:hover { background: var(--bg-subtle); border-color: var(--text-light); }
+    .btn-primary { background: var(--ink); color: var(--ink-text); border-color: var(--ink); }
+    .btn-primary:hover { background: var(--ink); opacity: 0.88; }
+    .btn-emerald { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .btn-emerald:hover { background: #047857; border-color: #047857; }
+    .btn-danger-soft { background: var(--danger-bg); color: var(--danger-color); border-color: var(--danger-border); }
+    .btn-danger-soft:hover { background: var(--danger-bg); border-color: var(--danger-color); }
+    .btn-sm { min-height: 34px; padding: 0 11px; font-size: 0.8rem; }
+    .btn:disabled { opacity: 0.6; cursor: progress; }
 
-    .btn:hover {
-      background: #f8fafc;
-      border-color: #94a3b8;
-    }
-
-    .btn-primary {
-      background: #0f172a;
-      color: #ffffff;
-      border-color: #0f172a;
-    }
-
-    .btn-primary:hover {
-      background: #1e293b;
-      border-color: #1e293b;
-    }
-
-    .btn-emerald {
-      background: #059669;
-      color: #ffffff;
-      border-color: #059669;
-    }
-
-    .btn-emerald:hover {
-      background: #047857;
-      border-color: #047857;
-    }
-
-    .btn-danger-soft {
-      background: var(--danger-bg);
-      color: var(--danger-color);
-      border-color: var(--danger-border);
-    }
-
-    .btn-danger-soft:hover {
-      background: #fee2e2;
-    }
-
-    .btn-sm {
-      padding: 5px 9px;
-      font-size: 0.76rem;
-    }
-
-    /* Firebase Error Banner */
     .error-banner {
       display: none;
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      color: #991b1b;
-      padding: 12px 16px;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-color);
+      padding: 12px 14px;
       border-radius: var(--radius-md);
-      margin-top: 14px;
+      margin-top: 12px;
       font-size: 0.84rem;
     }
+    .error-banner.visible { display: block; }
+    .error-banner strong { display: block; margin-bottom: 4px; font-size: 0.92rem; }
 
-    .error-banner.visible {
-      display: block;
-    }
+    /* Main */
+    .main-content { flex: 1; padding: 16px 16px 96px; display: flex; flex-direction: column; gap: 16px; }
 
-    .error-banner strong {
-      display: block;
-      margin-bottom: 4px;
-      font-size: 0.9rem;
-    }
-
-    /* Main Content Spacing */
-    .main-content {
-      flex: 1;
-      padding: 20px 0 40px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    /* KPI Summary Grid */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-      gap: 12px;
-    }
-
+    /* KPI */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .kpi-card {
       background: var(--bg-card);
       border: 1px solid var(--border-color);
       border-radius: var(--radius-md);
-      padding: 14px 16px;
+      padding: 12px 14px;
       box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 6px;
+      min-width: 0;
     }
+    .kpi-card:first-child { grid-column: 1 / -1; }
+    .kpi-label { font-size: 0.78rem; font-weight: 600; color: var(--text-light); }
+    .kpi-value-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .kpi-value { font-size: 1.6rem; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 0.76rem; font-weight: 500; color: var(--text-muted); }
+    .progress-track { width: 100%; height: 8px; background: var(--border-color); border-radius: 999px; overflow: hidden; margin-top: 2px; }
+    .progress-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
 
-    .kpi-label {
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-light);
-    }
-
-    .kpi-value-row {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .kpi-value {
-      font-size: 1.65rem;
-      font-weight: 800;
-      color: var(--text-main);
-      line-height: 1.1;
-    }
-
-    .kpi-sub {
-      font-size: 0.76rem;
-      font-weight: 500;
-      color: var(--text-muted);
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 8px;
-      background: #e2e8f0;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 4px;
-    }
-
-    .progress-fill {
-      height: 100%;
-      border-radius: 999px;
-      transition: width 0.3s ease;
-    }
-
-    /* 4-Zone Quick-Jump Strip */
-    .zone-strip {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-    }
-
+    /* Zone quick-jump strip */
+    .zone-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .zone-jump-card {
       background: var(--bg-card);
       border: 1px solid var(--border-color);
       border-radius: var(--radius-md);
-      padding: 12px 14px;
+      padding: 12px;
       text-align: left;
       box-shadow: var(--shadow-sm);
-      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
       display: flex;
       flex-direction: column;
       gap: 8px;
+      min-width: 0;
     }
+    .zone-jump-card:hover { box-shadow: var(--shadow-md); border-color: var(--border-strong); }
+    .zone-jump-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .zone-name-pill { display: inline-flex; align-items: center; gap: 7px; font-size: 0.9rem; font-weight: 700; white-space: nowrap; }
+    .zone-jump-stats { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+    .zone-jump-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 8px; font-size: 0.72rem; color: var(--text-light); }
 
-    .zone-jump-card:hover {
-      transform: translateY(-1px);
-      box-shadow: var(--shadow-md);
-      border-color: #94a3b8;
-    }
+    /* Two-tone tape swatch */
+    .tape-swatch { width: 18px; height: 12px; border-radius: 3px; flex-shrink: 0; border: 1px solid rgba(16, 24, 40, 0.18); }
+    .tape-swatch.main { background: linear-gradient(90deg, var(--main-color) 50%, var(--main-light) 50%); }
+    .tape-swatch.basement { background: linear-gradient(90deg, var(--bsmt-color) 50%, var(--bsmt-light) 50%); }
+    .tape-swatch.upper { background: linear-gradient(90deg, var(--uppr-color) 50%, var(--uppr-light) 50%); }
+    .tape-swatch.garage { background: linear-gradient(90deg, var(--garg-color) 50%, var(--garg-light) 50%); }
 
-    .zone-jump-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
+    /* Zone theming hooks */
+    [data-zone="main"] { --za: var(--main-color); --zb: var(--main-light); --zt: var(--main-bg); --zbd: var(--main-border); }
+    [data-zone="basement"] { --za: var(--bsmt-color); --zb: var(--bsmt-light); --zt: var(--bsmt-bg); --zbd: var(--bsmt-border); }
+    [data-zone="upper"] { --za: var(--uppr-color); --zb: var(--uppr-light); --zt: var(--uppr-bg); --zbd: var(--uppr-border); }
+    [data-zone="garage"] { --za: var(--garg-color); --zb: var(--garg-light); --zt: var(--garg-bg); --zbd: var(--garg-border); }
 
-    .zone-name-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--text-main);
-      white-space: nowrap;
-    }
-
-    .tape-swatch {
-      width: 11px;
-      height: 11px;
-      border-radius: 3px;
-      flex-shrink: 0;
-    }
-
-    .zone-jump-stats {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      white-space: nowrap;
-    }
-
-    .zone-jump-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.72rem;
-      color: var(--text-light);
-    }
-
-    /* Filter & Search Toolbar */
+    /* Filter toolbar */
     .toolbar-card {
       background: var(--bg-card);
       border: 1px solid var(--border-color);
       border-radius: var(--radius-md);
-      padding: 12px 14px;
+      padding: 12px;
       box-shadow: var(--shadow-sm);
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      flex-direction: column;
+      gap: 10px;
     }
-
     .tab-group, .pill-group {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin: 0 -12px;
+      padding: 2px 12px;
     }
+    .tab-group::-webkit-scrollbar, .pill-group::-webkit-scrollbar { display: none; }
+    .tab-group > *, .pill-group > * { flex-shrink: 0; }
 
     .filter-tab {
-      padding: 6px 12px;
-      border-radius: var(--radius-sm);
-      border: 1px solid transparent;
-      background: #f1f5f9;
-      color: var(--text-muted);
-      font-size: 0.8rem;
-      font-weight: 600;
-      transition: all 0.12s ease;
-    }
-
-    .filter-tab:hover {
-      background: #e2e8f0;
-      color: var(--text-main);
-    }
-
-    .filter-tab.active {
-      background: #0f172a;
-      color: #ffffff;
-    }
-
-    .status-pill {
-      padding: 5px 10px;
+      min-height: 38px;
+      padding: 0 14px;
       border-radius: 999px;
       border: 1px solid var(--border-color);
       background: var(--bg-card);
       color: var(--text-muted);
-      font-size: 0.76rem;
+      font-size: 0.85rem;
       font-weight: 600;
-      transition: all 0.12s ease;
+      transition: background-color 0.12s ease;
     }
+    .filter-tab:hover { background: var(--bg-subtle); }
+    .filter-tab.active { background: var(--ink); color: var(--ink-text); border-color: var(--ink); }
 
-    .status-pill:hover {
-      border-color: #94a3b8;
-      color: var(--text-main);
+    .status-pill {
+      min-height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
     }
+    .status-pill:hover { border-color: var(--text-light); color: var(--text-main); }
+    .status-pill.active { background: var(--field); border-color: var(--text-light); color: var(--text-main); font-weight: 700; }
 
-    .status-pill.active {
-      background: #e2e8f0;
-      border-color: #94a3b8;
-      color: #0f172a;
-      font-weight: 700;
-    }
-
-    .toolbar-right {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      flex: 1 1 auto;
-      justify-content: flex-end;
-    }
-
-    .search-wrap {
-      position: relative;
-      min-width: 210px;
-      flex: 1 1 220px;
-      max-width: 320px;
-    }
-
+    .toolbar-right { display: flex; flex-direction: column; gap: 10px; }
+    .search-wrap { position: relative; width: 100%; }
     .search-wrap input {
       width: 100%;
-      padding: 7px 30px 7px 32px;
+      min-height: 42px;
+      padding: 0 34px 0 36px;
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-sm);
-      font-size: 0.82rem;
-      background: var(--bg-subtle);
-      color: var(--text-main);
+      font-size: 1rem;
+      background: var(--field);
       outline: none;
     }
-
-    .search-wrap input:focus {
-      background: #ffffff;
-      border-color: #0f172a;
-    }
-
-    .search-icon {
-      position: absolute;
-      left: 10px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: #94a3b8;
-      pointer-events: none;
-    }
-
+    .search-wrap input:focus { background: var(--bg-card); border-color: var(--ink); }
+    .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-light); pointer-events: none; }
     .search-clear {
-      position: absolute;
-      right: 8px;
-      top: 50%;
-      transform: translateY(-50%);
-      border: none;
-      background: transparent;
-      color: #64748b;
-      font-size: 1rem;
-      line-height: 1;
-      display: none;
+      position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+      width: 34px; height: 34px;
+      border: none; background: transparent; color: var(--text-light);
+      font-size: 1.3rem; line-height: 1; display: none;
     }
+    .search-clear.visible { display: block; }
 
-    .search-clear.visible {
-      display: block;
-    }
-
-    /* 2-Column Zone Grid */
-    .zones-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 540px), 1fr));
-      gap: 18px;
-      align-items: start;
-    }
-
+    /* Zones grid */
+    .zones-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
     .zone-section {
       background: var(--bg-card);
       border: 1px solid var(--border-color);
@@ -557,401 +364,215 @@
     }
 
     .zone-header {
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--border-color);
+      padding: 14px 14px 14px 18px;
+      background: var(--zt);
+      border-bottom: 1px solid var(--zbd);
+      border-left: 8px solid var(--za);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      position: relative;
     }
-
-    .zone-header.main { background: var(--main-bg); border-bottom-color: var(--main-border); }
-    .zone-header.upper { background: var(--uppr-bg); border-bottom-color: var(--uppr-border); }
-    .zone-header.basement { background: var(--bsmt-bg); border-bottom-color: var(--bsmt-border); }
-    .zone-header.garage { background: var(--garg-bg); border-bottom-color: var(--garg-border); }
-
-    .zone-header-left {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
+    .zone-header::before {
+      content: "";
+      position: absolute;
+      left: -8px; bottom: 0;
+      width: 8px; height: 50%;
+      background: var(--zb);
     }
-
-    .zone-title-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .zone-title {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: var(--text-main);
-    }
+    .zone-header-left { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .zone-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+    .zone-title { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.01em; }
 
     .tape-badge {
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      color: #ffffff;
-      letter-spacing: 0.02em;
-    }
-
-    .tape-badge.main { background: var(--main-color); }
-    .tape-badge.upper { background: var(--uppr-color); }
-    .tape-badge.basement { background: var(--bsmt-color); }
-    .tape-badge.garage { background: var(--garg-color); }
-
-    .zone-subtitle {
-      font-size: 0.76rem;
-      color: var(--text-muted);
-    }
-
-    .zone-header-right {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
-    }
-
-    .zone-count-pill {
-      font-size: 0.76rem;
+      gap: 6px;
+      font-size: 0.74rem;
       font-weight: 700;
-      padding: 4px 10px;
+      padding: 3px 10px 3px 6px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.85);
-      border: 1px solid rgba(15, 23, 42, 0.1);
+      background: var(--bg-card);
+      border: 1px solid var(--zbd);
       color: var(--text-main);
+      white-space: nowrap;
+    }
+    .tape-badge::before {
+      content: "";
+      width: 16px; height: 10px; border-radius: 2px;
+      background: linear-gradient(90deg, var(--za) 50%, var(--zb) 50%);
+    }
+    .zone-subtitle { font-size: 0.8rem; color: var(--text-muted); font-weight: 500; }
+    .zone-header-right { display: flex; align-items: center; gap: 8px; }
+    .zone-count-pill {
+      font-size: 0.76rem; font-weight: 700;
+      padding: 5px 10px; border-radius: 999px;
+      background: var(--bg-card); border: 1px solid var(--zbd);
+      white-space: nowrap;
     }
 
-    .zone-body {
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
+    .zone-body { padding: 10px; display: flex; flex-direction: column; gap: 10px; }
     .zone-empty {
-      text-align: center;
-      padding: 24px 12px;
-      color: var(--text-light);
-      font-size: 0.84rem;
-      background: var(--bg-subtle);
-      border-radius: var(--radius-md);
+      text-align: center; padding: 24px 12px;
+      color: var(--text-light); font-size: 0.86rem;
+      background: var(--bg-subtle); border-radius: var(--radius-md);
       border: 1px dashed var(--border-strong);
     }
 
-    /* Individual Box Card */
+    /* Box cards */
     .box-card {
+      position: relative;
       border: 1px solid var(--border-color);
       border-radius: var(--radius-md);
-      padding: 12px;
-      background: #ffffff;
+      padding: 12px 12px 10px 18px;
+      background: var(--bg-card);
       transition: border-color 0.15s ease, background-color 0.15s ease;
       display: flex;
       flex-direction: column;
       gap: 10px;
+      overflow: hidden;
     }
+    .box-card::before {
+      content: "";
+      position: absolute; left: 0; top: 0; bottom: 0; width: 6px;
+      background: linear-gradient(180deg, var(--za) 50%, var(--zb) 50%);
+    }
+    .box-card:hover { border-color: var(--border-strong); }
+    .box-card.sealed { background: var(--bg-subtle); }
+    .box-card.sealed::before { opacity: 0.5; }
 
-    .box-card:hover {
-      border-color: #94a3b8;
-    }
-
-    .box-card.sealed {
-      background: #f8fafc;
-      border-color: #cbd5e1;
-    }
-
-    .box-top-row {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-    }
+    .box-top-row { display: flex; align-items: flex-start; gap: 12px; }
 
     .seal-checkbox {
-      width: 24px;
-      height: 24px;
-      border-radius: 7px;
-      border: 2px solid #94a3b8;
-      background: #ffffff;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      width: 32px; height: 32px;
+      border-radius: 9px;
+      border: 2px solid var(--text-light);
+      background: var(--bg-card);
+      display: inline-flex; align-items: center; justify-content: center;
       flex-shrink: 0;
-      margin-top: 2px;
-      transition: all 0.12s ease;
       color: transparent;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+      position: relative;
     }
+    .seal-checkbox::after { content: ""; position: absolute; inset: -6px; } /* larger tap target */
+    .seal-checkbox:hover { border-color: var(--ok); }
+    .box-card.sealed .seal-checkbox { background: var(--ok); border-color: var(--ok); color: #fff; }
 
-    .seal-checkbox:hover {
-      border-color: #059669;
-    }
-
-    .box-card.sealed .seal-checkbox {
-      background: #059669;
-      border-color: #059669;
-      color: #ffffff;
-    }
-
-    .box-main-info {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .box-meta-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
+    .box-main-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+    .box-meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 
     .box-id-input {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.76rem;
-      font-weight: 700;
-      padding: 3px 7px;
-      border-radius: 6px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.82rem; font-weight: 700;
+      min-height: 32px; padding: 0 8px;
+      border-radius: 8px;
       border: 1px solid var(--border-strong);
-      background: var(--bg-subtle);
-      color: var(--text-main);
-      width: 92px;
+      background: var(--field);
+      width: 94px;
       text-transform: uppercase;
     }
-
-    .box-id-input:focus {
-      background: #ffffff;
-      border-color: #0f172a;
-      outline: none;
-    }
+    .box-id-input:focus { background: var(--bg-card); border-color: var(--ink); outline: none; }
 
     .size-select {
-      font-size: 0.76rem;
-      font-weight: 600;
-      padding: 3px 6px;
-      border-radius: 6px;
+      font-size: 0.82rem; font-weight: 600;
+      min-height: 32px; padding: 0 6px;
+      border-radius: 8px;
       border: 1px solid var(--border-strong);
       background: var(--bg-card);
       color: var(--text-muted);
     }
 
     .stepper {
-      display: inline-flex;
-      align-items: center;
+      display: inline-flex; align-items: center;
       border: 1px solid var(--border-strong);
-      border-radius: 6px;
-      overflow: hidden;
+      border-radius: 8px; overflow: hidden;
       background: var(--bg-card);
     }
-
     .stepper button {
-      border: none;
-      background: var(--bg-subtle);
-      color: var(--text-main);
-      width: 24px;
-      height: 24px;
-      font-weight: 700;
-      font-size: 0.85rem;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      border: none; background: var(--field); color: var(--text-main);
+      width: 32px; height: 32px;
+      font-weight: 700; font-size: 1rem;
+      display: inline-flex; align-items: center; justify-content: center;
     }
-
-    .stepper button:hover {
-      background: #e2e8f0;
-    }
-
+    .stepper button:hover { background: var(--border-color); }
     .stepper span {
-      padding: 0 8px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      font-family: 'JetBrains Mono', monospace;
+      padding: 0 8px; font-size: 0.82rem; font-weight: 700;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
       white-space: nowrap;
     }
 
     .fragile-btn {
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
+      font-size: 0.78rem; font-weight: 700;
+      min-height: 32px; padding: 0 10px;
+      border-radius: 8px;
       border: 1px solid var(--border-strong);
       background: var(--bg-card);
       color: var(--text-light);
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
+      display: inline-flex; align-items: center; gap: 4px;
     }
+    .fragile-btn.active { background: var(--danger-bg); border-color: var(--danger-color); color: var(--danger-color); }
 
-    .fragile-btn.active {
-      background: #fef2f2;
-      border-color: #f87171;
-      color: #b91c1c;
-    }
+    .status-tag { font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+    .status-tag.sealed { background: var(--ok-bg); color: var(--ok-text); }
+    .status-tag.open { background: var(--warn-bg); color: var(--warn-text); }
 
-    .status-tag {
-      font-size: 0.68rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      padding: 2px 7px;
-      border-radius: 999px;
-    }
-
-    .status-tag.sealed {
-      background: #d1fae5;
-      color: #065f46;
-    }
-
-    .status-tag.open {
-      background: #fef3c7;
-      color: #92400e;
-    }
-
-    .box-title-input {
+    .box-title-input, .box-notes-input {
       width: 100%;
       border: 1px solid transparent;
-      background: transparent;
-      font-size: 0.92rem;
-      font-weight: 700;
-      color: var(--text-main);
-      padding: 3px 6px;
-      margin-left: -6px;
-      border-radius: 6px;
-    }
-
-    .box-title-input:hover {
-      background: var(--bg-subtle);
-    }
-
-    .box-title-input:focus {
-      background: #ffffff;
-      border-color: var(--border-strong);
-      outline: none;
-    }
-
-    .box-card.sealed .box-title-input {
-      text-decoration: line-through;
-      color: var(--text-light);
-    }
-
-    .box-notes-input {
-      width: 100%;
-      border: 1px solid transparent;
-      background: transparent;
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      padding: 2px 6px;
-      margin-left: -6px;
-      border-radius: 6px;
-    }
-
-    .box-notes-input:hover {
-      background: var(--bg-subtle);
-    }
-
-    .box-notes-input:focus {
-      background: #ffffff;
-      border-color: var(--border-strong);
-      outline: none;
-    }
-
-    /* Photo Thumbnails & Actions Row */
-    .box-bottom-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-top: 8px;
-      border-top: 1px solid #f1f5f9;
-    }
-
-    .photo-strip {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .photo-thumb-btn {
-      width: 44px;
-      height: 44px;
       border-radius: 8px;
-      overflow: hidden;
+      background: transparent;
+      padding: 4px 8px;
+      margin-left: -8px;
+      width: calc(100% + 8px);
+    }
+    .box-title-input { font-size: 1rem; font-weight: 700; min-height: 36px; }
+    .box-notes-input { font-size: 0.9rem; color: var(--text-muted); min-height: 32px; }
+    .box-title-input:hover, .box-notes-input:hover { background: var(--field); }
+    .box-title-input:focus, .box-notes-input:focus { background: var(--bg-card); border-color: var(--border-strong); outline: none; }
+    .box-card.sealed .box-title-input { text-decoration: line-through; color: var(--text-light); }
+    @media (hover: none) {
+      .box-title-input, .box-notes-input { background: var(--field); }
+    }
+
+    .box-bottom-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; padding-top: 8px;
+      border-top: 1px solid var(--border-color);
+    }
+    .photo-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .photo-thumb-btn {
+      width: 48px; height: 48px;
+      border-radius: 10px; overflow: hidden;
       border: 1px solid var(--border-strong);
-      padding: 0;
-      background: #f1f5f9;
-      position: relative;
-      transition: transform 0.12s ease;
+      padding: 0; background: var(--field);
     }
-
-    .photo-thumb-btn:hover {
-      transform: scale(1.06);
-      border-color: #0f172a;
-    }
-
-    .photo-thumb-btn img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+    .photo-thumb-btn:hover { border-color: var(--ink); }
+    .photo-thumb-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     .add-photo-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 5px 9px;
-      border-radius: 7px;
-      border: 1px dashed #94a3b8;
-      background: var(--bg-subtle);
+      display: inline-flex; align-items: center; gap: 6px;
+      min-height: 38px; padding: 0 12px;
+      border-radius: 10px;
+      border: 1px dashed var(--text-light);
+      background: var(--field);
       color: var(--text-muted);
-      font-size: 0.75rem;
-      font-weight: 600;
+      font-size: 0.82rem; font-weight: 600;
       cursor: pointer;
-      transition: all 0.12s ease;
     }
+    .add-photo-label:hover, .add-photo-label:focus-within { border-color: var(--info); color: var(--info); }
+    .add-photo-label.uploading { opacity: 0.6; pointer-events: none; }
 
-    .add-photo-label:hover {
-      background: #eff6ff;
-      border-color: #2563eb;
-      color: #1d4ed8;
-    }
-
-    .add-photo-label.uploading {
-      opacity: 0.65;
-      pointer-events: none;
-    }
-
-    .box-footer-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-left: auto;
-    }
-
-    .updated-by {
-      font-size: 0.7rem;
-      color: var(--text-light);
-    }
-
+    .box-footer-right { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+    .updated-by { font-size: 0.74rem; color: var(--text-light); }
     .delete-box-btn {
-      border: none;
-      background: transparent;
-      color: #94a3b8;
-      padding: 4px 6px;
-      border-radius: 6px;
-      font-size: 0.85rem;
+      border: none; background: transparent; color: var(--text-light);
+      width: 38px; height: 38px; border-radius: 10px; font-size: 1rem;
     }
+    .delete-box-btn:hover { background: var(--danger-bg); color: var(--danger-color); }
 
-    .delete-box-btn:hover {
-      background: var(--danger-bg);
-      color: var(--danger-color);
-    }
-
-    /* Empty / First-Run Banner */
+    /* Starter banner */
     .starter-banner {
       background: var(--bg-card);
       border: 2px dashed var(--border-strong);
@@ -959,307 +580,202 @@
       padding: 32px 20px;
       text-align: center;
       display: none;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
+      flex-direction: column; align-items: center; gap: 12px;
     }
+    .starter-banner.visible { display: flex; }
 
-    .starter-banner.visible {
-      display: flex;
-    }
-
-    /* Modals */
+    /* Modals — bottom sheets on phones */
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.65);
-      backdrop-filter: blur(2px);
+      position: fixed; inset: 0;
+      background: rgba(8, 12, 20, 0.62);
+      backdrop-filter: blur(3px);
       display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+      align-items: flex-end; justify-content: center;
+      padding: 0;
       z-index: 50;
     }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
+    .modal-backdrop.open { display: flex; }
     .modal-card {
       background: var(--bg-card);
-      border-radius: var(--radius-lg);
-      width: 100%;
-      max-width: 540px;
-      max-height: 90vh;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      width: 100%; max-width: 540px;
+      max-height: 92vh; max-height: 92dvh;
       overflow-y: auto;
       box-shadow: var(--shadow-lg);
       border: 1px solid var(--border-color);
-      display: flex;
-      flex-direction: column;
+      display: flex; flex-direction: column;
     }
-
-    .modal-card.wide {
-      max-width: 720px;
-    }
-
+    .modal-card.wide { max-width: 720px; }
     .modal-header {
-      padding: 16px 20px;
+      padding: 16px 18px;
       border-bottom: 1px solid var(--border-color);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      position: sticky; top: 0; background: var(--bg-card); z-index: 1;
     }
-
-    .modal-header h2 {
-      font-size: 1.05rem;
-      font-weight: 800;
-    }
-
+    .modal-header h2 { font-size: 1.05rem; font-weight: 800; }
     .modal-close {
-      border: none;
-      background: #f1f5f9;
-      color: var(--text-muted);
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      font-size: 1.1rem;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      border: none; background: var(--field); color: var(--text-muted);
+      width: 36px; height: 36px; border-radius: 10px; font-size: 1.2rem;
+      display: inline-flex; align-items: center; justify-content: center;
     }
-
-    .modal-close:hover {
-      background: #e2e8f0;
-      color: var(--text-main);
-    }
-
-    .modal-body {
-      padding: 18px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
+    .modal-close:hover { background: var(--border-color); color: var(--text-main); }
+    .modal-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
     .modal-footer {
-      padding: 14px 20px;
+      padding: 12px 18px calc(12px + env(safe-area-inset-bottom, 0px));
       border-top: 1px solid var(--border-color);
       background: var(--bg-subtle);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: 8px;
+      display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px;
+      position: sticky; bottom: 0;
     }
 
-    /* Form Controls */
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .form-group label {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--text-muted);
-    }
-
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group label { font-size: 0.82rem; font-weight: 700; color: var(--text-muted); }
     .form-control {
-      padding: 8px 11px;
+      min-height: 44px; padding: 8px 12px;
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-sm);
-      font-size: 0.86rem;
-      color: var(--text-main);
-      background: #ffffff;
+      font-size: 1rem;
+      background: var(--bg-card);
+      width: 100%;
     }
-
-    .form-control:focus {
-      border-color: #0f172a;
-      outline: none;
-    }
-
-    .checkbox-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      color: var(--text-main);
-      cursor: pointer;
-    }
+    .form-control:focus { border-color: var(--ink); outline: none; }
+    .checkbox-row { display: flex; align-items: center; gap: 10px; font-size: 0.92rem; font-weight: 600; cursor: pointer; min-height: 36px; }
+    .checkbox-row input { width: 20px; height: 20px; accent-color: var(--ok); }
 
     .manifest-textarea {
-      width: 100%;
-      height: 280px;
-      padding: 12px;
+      width: 100%; height: 280px; padding: 12px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-strong);
-      background: #0f172a;
-      color: #f8fafc;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.78rem;
-      line-height: 1.5;
+      background: #0f172a; color: #f8fafc;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.76rem; line-height: 1.5;
       resize: vertical;
     }
 
-    /* Lightbox Viewer */
-    .lightbox-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.92);
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 60;
-      color: #ffffff;
-    }
-
-    .lightbox-backdrop.open {
-      display: flex;
-    }
-
-    .lightbox-top {
-      width: 100%;
-      max-width: 960px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding-bottom: 12px;
-    }
-
-    .lightbox-meta {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .lightbox-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-    }
-
-    .lightbox-sub {
-      font-size: 0.78rem;
-      color: #94a3b8;
-    }
-
-    .lightbox-stage {
-      position: relative;
-      width: 100%;
-      max-width: 960px;
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 0;
-    }
-
-    .lightbox-stage img {
-      max-width: 100%;
-      max-height: 72vh;
+    /* Color key modal */
+    .color-key-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .color-key-card {
       border-radius: var(--radius-md);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-      object-fit: contain;
+      padding: 14px 14px 14px 18px;
+      background: var(--zt);
+      border: 1px solid var(--zbd);
+      border-left: 8px solid var(--za);
+      display: flex; flex-direction: column; gap: 6px;
     }
+    .color-key-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 800; font-size: 0.98rem; }
+    .color-key-tape { font-size: 0.82rem; font-weight: 700; }
+    .color-key-rooms { font-size: 0.84rem; color: var(--text-muted); }
 
+    /* Lightbox */
+    .lightbox-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(2, 6, 23, 0.94);
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 12px calc(12px + env(safe-area-inset-bottom, 0px));
+      z-index: 60; color: #fff;
+    }
+    .lightbox-backdrop.open { display: flex; }
+    .lightbox-top, .lightbox-bottom { width: 100%; max-width: 960px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .lightbox-top { padding-bottom: 12px; }
+    .lightbox-bottom { padding-top: 12px; }
+    .lightbox-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .lightbox-title { font-size: 0.95rem; font-weight: 700; }
+    .lightbox-sub { font-size: 0.78rem; color: #94a3b8; }
+    .lightbox-stage { position: relative; width: 100%; max-width: 960px; flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; }
+    .lightbox-stage img { max-width: 100%; max-height: 70vh; max-height: 70dvh; border-radius: var(--radius-md); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6); object-fit: contain; }
     .lb-nav-btn {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
+      position: absolute; top: 50%; transform: translateY(-50%);
+      width: 44px; height: 44px; border-radius: 50%;
       border: 1px solid rgba(255, 255, 255, 0.25);
-      background: rgba(15, 23, 42, 0.75);
-      color: #ffffff;
-      font-size: 1.2rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      background: rgba(15, 23, 42, 0.75); color: #fff; font-size: 1.1rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .lb-nav-btn:hover { background: rgba(30, 41, 59, 0.95); }
+    .lb-nav-btn.prev { left: 6px; }
+    .lb-nav-btn.next { right: 6px; }
+    .lightbox-backdrop .btn { background: rgba(255,255,255,0.1); color: #fff; border-color: rgba(255,255,255,0.25); }
+    .lightbox-backdrop .btn-danger-soft { background: rgba(220,38,38,0.2); color: #fecaca; border-color: rgba(248,113,113,0.5); }
+
+    /* Floating add button (phones) */
+    .fab {
+      position: fixed;
+      right: 16px;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      z-index: 40;
+      min-height: 52px; padding: 0 20px;
+      border-radius: 999px;
+      border: none;
+      background: var(--ok); color: #fff;
+      font-size: 0.95rem; font-weight: 700;
+      box-shadow: var(--shadow-md);
+      display: inline-flex; align-items: center; gap: 8px;
     }
 
-    .lb-nav-btn:hover {
-      background: rgba(30, 41, 59, 0.95);
-    }
-
-    .lb-nav-btn.prev { left: 10px; }
-    .lb-nav-btn.next { right: 10px; }
-
-    .lightbox-bottom {
-      width: 100%;
-      max-width: 960px;
-      padding-top: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    /* Toast Notification */
     .toast {
       position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: #0f172a;
-      color: #ffffff;
-      padding: 10px 16px;
-      border-radius: var(--radius-sm);
-      font-size: 0.82rem;
-      font-weight: 600;
+      left: 50%; bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+      background: var(--ink); color: var(--ink-text);
+      padding: 10px 16px; border-radius: var(--radius-sm);
+      font-size: 0.86rem; font-weight: 600;
       box-shadow: var(--shadow-lg);
       z-index: 70;
-      opacity: 0;
-      transform: translateY(10px);
+      opacity: 0; transform: translate(-50%, 10px);
       pointer-events: none;
-      transition: all 0.2s ease;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    .app-footer { border-top: 1px solid var(--border-color); background: var(--bg-card); padding: 14px 0 90px; font-size: 0.78rem; color: var(--text-light); }
+    .footer-inner { display: flex; flex-direction: column; gap: 6px; }
+
+    /* Tablet */
+    @media (min-width: 640px) {
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .kpi-card:first-child { grid-column: auto; }
+      .zone-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .modal-backdrop { align-items: center; padding: 16px; }
+      .modal-card { border-radius: var(--radius-lg); }
+      .modal-footer { position: static; }
+      .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
+    /* Desktop */
+    @media (min-width: 900px) {
+      .container { padding: 0 24px; }
+      .main-content { padding: 24px 24px 40px; }
+      .app-header { position: sticky; top: 0; z-index: 30; box-shadow: var(--shadow-sm); }
+      .header-top { flex-direction: row; align-items: center; justify-content: space-between; }
+      .header-actions { overflow: visible; margin: 0; padding: 0; flex-wrap: wrap; justify-content: flex-end; }
+      .app-title { font-size: 1.4rem; }
+      .kpi-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .toolbar-card { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+      .tab-group, .pill-group { overflow: visible; margin: 0; padding: 0; flex-wrap: wrap; }
+      .toolbar-right { flex-direction: row; align-items: center; flex: 1 1 auto; justify-content: flex-end; }
+      .search-wrap { min-width: 220px; max-width: 320px; flex: 1 1 240px; }
+      .zones-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+      .fab { display: none; }
+      .toast { bottom: 24px; }
+      .app-footer { padding-bottom: 14px; }
+      .footer-inner { flex-direction: row; justify-content: space-between; }
     }
 
-    /* Footer */
-    .app-footer {
-      border-top: 1px solid var(--border-color);
-      background: var(--bg-card);
-      padding: 14px 0;
-      font-size: 0.76rem;
-      color: var(--text-light);
+    @media (max-width: 899px) {
+      #open-add-modal-btn { display: none; }
     }
 
-    .footer-inner {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; scroll-behavior: auto !important; }
     }
 
-    /* Print Styles */
+    /* Print */
     @media print {
-      .no-print, .app-header, .toolbar-card, .add-photo-label, .delete-box-btn, .app-footer {
-        display: none !important;
-      }
-      body {
-        background: #ffffff;
-      }
-      .zones-grid {
-        grid-template-columns: 1fr;
-      }
-      .zone-section, .box-card {
-        break-inside: avoid;
-        box-shadow: none;
-      }
+      .no-print, .app-header, .toolbar-card, .add-photo-label, .delete-box-btn, .app-footer, .fab { display: none !important; }
+      body { background: #fff; color: #000; }
+      .zones-grid { grid-template-columns: 1fr; }
+      .zone-section, .box-card { break-inside: avoid; box-shadow: none; }
     }
   </style>
 </head>
@@ -1272,7 +788,7 @@
         <div class="title-group">
           <div class="title-badges">
             <h1 class="app-title">Moving Box & Packing Checklist</h1>
-            <span id="sync-badge" class="sync-badge">
+            <span id="sync-badge" class="sync-badge" role="status">
               <span class="sync-dot"></span>
               <span id="sync-text">Connecting to Cloud...</span>
             </span>
@@ -1284,24 +800,22 @@
             <span>Packer:</span>
             <input type="text" id="packer-name-input" maxlength="24" placeholder="Your Name" />
           </label>
+          <button type="button" class="btn" id="open-colorkey-btn">Tape Color Key</button>
           <button type="button" class="btn btn-emerald" id="open-add-modal-btn">+ Add Box</button>
           <button type="button" class="btn" id="open-export-btn">Export Manifest</button>
-          <button type="button" class="btn btn-danger-soft" id="reset-starter-btn">Reset List</button>
+          <button type="button" class="btn btn-danger-soft" id="reset-starter-btn">Reset Default Boxes</button>
         </div>
       </div>
 
-      <!-- Firebase Rules / Offline Troubleshooting Banner -->
-      <div id="error-banner" class="error-banner">
+      <div id="error-banner" class="error-banner" role="alert">
         <strong id="error-banner-title">Cloud Sync Warning</strong>
         <span id="error-banner-msg"></span>
       </div>
     </div>
   </header>
 
-  <!-- Main Workspace -->
   <main class="container main-content">
 
-    <!-- KPI Summary Cards -->
     <section class="kpi-grid" aria-label="Packing Summary Metrics">
       <div class="kpi-card">
         <span class="kpi-label">Total Boxes Logged</span>
@@ -1314,7 +828,7 @@
       <div class="kpi-card">
         <span class="kpi-label">Sealed & Ready</span>
         <div class="kpi-value-row">
-          <span class="kpi-value mono" style="color: #059669;" id="kpi-sealed-boxes">0</span>
+          <span class="kpi-value mono" style="color: var(--ok);" id="kpi-sealed-boxes">0</span>
           <span class="kpi-sub" id="kpi-remaining-boxes">0 remaining</span>
         </div>
       </div>
@@ -1326,14 +840,14 @@
           <span class="kpi-sub">Completion</span>
         </div>
         <div class="progress-track">
-          <div class="progress-fill" id="kpi-progress-bar" style="width: 0%; background: #059669;"></div>
+          <div class="progress-fill" id="kpi-progress-bar" style="width: 0%; background: var(--ok);"></div>
         </div>
       </div>
 
       <div class="kpi-card">
         <span class="kpi-label">Fragile Boxes</span>
         <div class="kpi-value-row">
-          <span class="kpi-value mono" style="color: #dc2626;" id="kpi-fragile-boxes">0</span>
+          <span class="kpi-value mono" style="color: var(--danger-color);" id="kpi-fragile-boxes">0</span>
           <span class="kpi-sub" id="kpi-fragile-sealed">0 sealed</span>
         </div>
       </div>
@@ -1341,90 +855,64 @@
       <div class="kpi-card">
         <span class="kpi-label">Box Photos</span>
         <div class="kpi-value-row">
-          <span class="kpi-value mono" style="color: #2563eb;" id="kpi-photo-count">0</span>
+          <span class="kpi-value mono" style="color: var(--info);" id="kpi-photo-count">0</span>
           <span class="kpi-sub" id="kpi-boxes-with-photos">0 boxes</span>
         </div>
       </div>
     </section>
 
-    <!-- 4-Zone Quick-Jump Strip -->
     <section class="zone-strip" aria-label="Destination Zone Progress">
       <button type="button" class="zone-jump-card" data-jump-zone="main">
         <div class="zone-jump-top">
-          <span class="zone-name-pill">
-            <span class="tape-swatch" style="background: var(--main-color);"></span>
-            Main Level
-          </span>
+          <span class="zone-name-pill"><span class="tape-swatch main"></span>Main Floor</span>
           <span class="zone-jump-stats mono" id="strip-count-main">0 / 0</span>
         </div>
         <div class="progress-track">
           <div class="progress-fill" id="strip-bar-main" style="width: 0%; background: var(--main-color);"></div>
         </div>
-        <div class="zone-jump-meta">
-          <span>Emerald Green Tape</span>
-          <span>Prefix: MAIN-</span>
-        </div>
-      </button>
-
-      <button type="button" class="zone-jump-card" data-jump-zone="upper">
-        <div class="zone-jump-top">
-          <span class="zone-name-pill">
-            <span class="tape-swatch" style="background: var(--uppr-color);"></span>
-            Upper Level
-          </span>
-          <span class="zone-jump-stats mono" id="strip-count-upper">0 / 0</span>
-        </div>
-        <div class="progress-track">
-          <div class="progress-fill" id="strip-bar-upper" style="width: 0%; background: var(--uppr-color);"></div>
-        </div>
-        <div class="zone-jump-meta">
-          <span>Royal Blue Tape</span>
-          <span>Prefix: UPPR-</span>
-        </div>
+        <div class="zone-jump-meta"><span>Dark &amp; Light Green</span><span>Prefix: MAIN-</span></div>
       </button>
 
       <button type="button" class="zone-jump-card" data-jump-zone="basement">
         <div class="zone-jump-top">
-          <span class="zone-name-pill">
-            <span class="tape-swatch" style="background: var(--bsmt-color);"></span>
-            Basement
-          </span>
+          <span class="zone-name-pill"><span class="tape-swatch basement"></span>Basement</span>
           <span class="zone-jump-stats mono" id="strip-count-basement">0 / 0</span>
         </div>
         <div class="progress-track">
           <div class="progress-fill" id="strip-bar-basement" style="width: 0%; background: var(--bsmt-color);"></div>
         </div>
-        <div class="zone-jump-meta">
-          <span>Amber / Orange Tape</span>
-          <span>Prefix: BSMT-</span>
+        <div class="zone-jump-meta"><span>Dark &amp; Light Blue</span><span>Prefix: BSMT-</span></div>
+      </button>
+
+      <button type="button" class="zone-jump-card" data-jump-zone="upper">
+        <div class="zone-jump-top">
+          <span class="zone-name-pill"><span class="tape-swatch upper"></span>Upper Floor</span>
+          <span class="zone-jump-stats mono" id="strip-count-upper">0 / 0</span>
         </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="strip-bar-upper" style="width: 0%; background: var(--uppr-color);"></div>
+        </div>
+        <div class="zone-jump-meta"><span>Yellow / Orange</span><span>Prefix: UPPR-</span></div>
       </button>
 
       <button type="button" class="zone-jump-card" data-jump-zone="garage">
         <div class="zone-jump-top">
-          <span class="zone-name-pill">
-            <span class="tape-swatch" style="background: var(--garg-color);"></span>
-            Garage
-          </span>
+          <span class="zone-name-pill"><span class="tape-swatch garage"></span>Garage</span>
           <span class="zone-jump-stats mono" id="strip-count-garage">0 / 0</span>
         </div>
         <div class="progress-track">
-          <div class="progress-fill" id="strip-bar-garage" style="width: 0%; background: var(--garg-color);"></div>
+          <div class="progress-fill" id="strip-bar-garage" style="width: 0%; background: linear-gradient(90deg, var(--garg-color), var(--garg-light));"></div>
         </div>
-        <div class="zone-jump-meta">
-          <span>Purple / Slate Tape</span>
-          <span>Prefix: GARG-</span>
-        </div>
+        <div class="zone-jump-meta"><span>Brown / Pink</span><span>Prefix: GARG-</span></div>
       </button>
     </section>
 
-    <!-- Filter & Search Toolbar -->
     <section class="toolbar-card no-print" aria-label="Checklist Filters">
       <div class="tab-group" id="zone-tabs">
         <button type="button" class="filter-tab active" data-zone-tab="all">All Zones</button>
-        <button type="button" class="filter-tab" data-zone-tab="main">Main Level</button>
-        <button type="button" class="filter-tab" data-zone-tab="upper">Upper Level</button>
+        <button type="button" class="filter-tab" data-zone-tab="main">Main Floor</button>
         <button type="button" class="filter-tab" data-zone-tab="basement">Basement</button>
+        <button type="button" class="filter-tab" data-zone-tab="upper">Upper Floor</button>
         <button type="button" class="filter-tab" data-zone-tab="garage">Garage</button>
       </div>
 
@@ -1438,20 +926,19 @@
         </div>
 
         <div class="search-wrap">
-          <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
-          <input type="text" id="search-input" placeholder="Search box ID, room, contents..." />
+          <input type="search" id="search-input" placeholder="Search box ID, room, contents..." aria-label="Search boxes" />
           <button type="button" class="search-clear" id="search-clear-btn" aria-label="Clear search">&times;</button>
         </div>
       </div>
     </section>
 
-    <!-- Empty Collection Starter Banner -->
     <section id="starter-banner" class="starter-banner">
       <h2>Your Shared Packing Checklist is Empty</h2>
-      <p style="max-width: 480px; color: var(--text-muted); font-size: 0.88rem;">
+      <p style="max-width: 480px; color: var(--text-muted); font-size: 0.9rem;">
         Load the organized 4-zone household starter list or add your first custom box to begin syncing live across all devices.
       </p>
       <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;">
@@ -1460,18 +947,85 @@
       </div>
     </section>
 
-    <!-- 2-Column Destination Zone Grid -->
     <section class="zones-grid" id="zones-grid"></section>
 
   </main>
 
-  <!-- Footer -->
+  <button type="button" class="fab no-print" id="fab-add-btn" aria-label="Add box">+ Add Box</button>
+
   <footer class="app-footer no-print">
     <div class="container footer-inner">
       <span>Real-Time Multi-User Moving Box &amp; Photo Tracker</span>
-      <span>Color-Code Key: Main (Green) &bull; Upper (Blue) &bull; Basement (Amber) &bull; Garage (Purple)</span>
+      <span>Color Key: Main Floor (Dark/Light Green) &bull; Basement (Dark/Light Blue) &bull; Upper Floor (Yellow/Orange) &bull; Garage (Brown/Pink)</span>
     </div>
   </footer>
+
+  <!-- Tape Color Key Modal -->
+  <div class="modal-backdrop" id="colorkey-modal" role="dialog" aria-modal="true" aria-labelledby="colorkey-modal-title">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <h2 id="colorkey-modal-title">Destination Zone Tape Color Key</h2>
+        <button type="button" class="modal-close" data-close-modal="colorkey-modal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.88rem; color: var(--text-muted);">
+          Apply matching colored tape or labels to the top and sides of each sealed box so boxes land directly on the right floor and room at unloading.
+        </p>
+        <div class="color-key-grid">
+          <div class="color-key-card main" data-zone="main">
+            <div class="color-key-header">
+              <span>Main Floor</span>
+              <span class="mono" style="font-size: 0.78rem; color: var(--main-color);">MAIN-</span>
+            </div>
+            <div class="color-key-tape" style="color: var(--main-color);">
+              <span class="tape-swatch main" style="display: inline-block; vertical-align: middle; margin-right: 6px;"></span>
+              Dark &amp; Light Green Tape
+            </div>
+            <div class="color-key-rooms"><strong>Rooms:</strong> Sitting Room, Dining Room, Kitchen (plus Main Entry / Bath)</div>
+          </div>
+
+          <div class="color-key-card basement" data-zone="basement">
+            <div class="color-key-header">
+              <span>Basement</span>
+              <span class="mono" style="font-size: 0.78rem; color: var(--bsmt-color);">BSMT-</span>
+            </div>
+            <div class="color-key-tape" style="color: var(--bsmt-color);">
+              <span class="tape-swatch basement" style="display: inline-block; vertical-align: middle; margin-right: 6px;"></span>
+              Dark &amp; Light Blue Tape
+            </div>
+            <div class="color-key-rooms"><strong>Rooms:</strong> Family Room, Mud Room, Dog Room (plus Basement Storage)</div>
+          </div>
+
+          <div class="color-key-card upper" data-zone="upper">
+            <div class="color-key-header">
+              <span>Upper Floor</span>
+              <span class="mono" style="font-size: 0.78rem; color: var(--uppr-color);">UPPR-</span>
+            </div>
+            <div class="color-key-tape" style="color: var(--uppr-color);">
+              <span class="tape-swatch upper" style="display: inline-block; vertical-align: middle; margin-right: 6px;"></span>
+              Yellow / Orange Tape
+            </div>
+            <div class="color-key-rooms"><strong>Rooms:</strong> Office, Guest Room, Nursery, Master Bedroom &amp; Bath</div>
+          </div>
+
+          <div class="color-key-card garage" data-zone="garage">
+            <div class="color-key-header">
+              <span>Garage</span>
+              <span class="mono" style="font-size: 0.78rem; color: var(--garg-color);">GARG-</span>
+            </div>
+            <div class="color-key-tape" style="color: var(--garg-color);">
+              <span class="tape-swatch garage" style="display: inline-block; vertical-align: middle; margin-right: 6px;"></span>
+              Brown / Pink Tape
+            </div>
+            <div class="color-key-rooms"><strong>Rooms:</strong> Overflow &amp; Storage (Tools, Seasonal &amp; Staging)</div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-close-modal="colorkey-modal">Got It</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Add New Box Modal -->
   <div class="modal-backdrop" id="add-box-modal" role="dialog" aria-modal="true" aria-labelledby="add-modal-title">
@@ -1486,16 +1040,21 @@
             <div class="form-group">
               <label for="new-box-zone">Destination Zone</label>
               <select id="new-box-zone" class="form-control" required>
-                <option value="main">Main Level (Green Tape)</option>
-                <option value="upper">Upper Level (Blue Tape)</option>
-                <option value="basement">Basement (Amber Tape)</option>
-                <option value="garage">Garage (Purple Tape)</option>
+                <option value="main">Main Floor (Dark &amp; Light Green)</option>
+                <option value="basement">Basement (Dark &amp; Light Blue)</option>
+                <option value="upper">Upper Floor (Yellow / Orange)</option>
+                <option value="garage">Garage (Brown / Pink)</option>
               </select>
             </div>
             <div class="form-group">
               <label for="new-box-code">Box Label ID</label>
-              <input type="text" id="new-box-code" class="form-control mono" placeholder="MAIN-07" required />
+              <input type="text" id="new-box-code" class="form-control mono" placeholder="MAIN-08" required />
             </div>
+          </div>
+
+          <div class="form-group">
+            <label for="new-box-room">Target Room Preset</label>
+            <select id="new-box-room" class="form-control"></select>
           </div>
 
           <div class="form-group">
@@ -1517,7 +1076,7 @@
             </div>
             <div class="form-group">
               <label for="new-box-count">Number of Boxes</label>
-              <input type="number" id="new-box-count" class="form-control mono" min="1" max="50" value="1" required />
+              <input type="number" id="new-box-count" class="form-control mono" min="1" max="50" value="1" required inputmode="numeric" />
             </div>
           </div>
 
@@ -1526,7 +1085,7 @@
             <input type="text" id="new-box-notes" class="form-control" placeholder="e.g., Heavy bottom, unpack first, hardware taped inside" />
           </div>
 
-          <div style="display: flex; flex-wrap: wrap; gap: 16px;">
+          <div style="display: flex; flex-wrap: wrap; gap: 4px 20px;">
             <label class="checkbox-row">
               <input type="checkbox" id="new-box-fragile" />
               <span>Mark as Fragile</span>
@@ -1558,7 +1117,7 @@
         <button type="button" class="modal-close" data-close-modal="export-modal" aria-label="Close">&times;</button>
       </div>
       <div class="modal-body">
-        <p style="font-size: 0.82rem; color: var(--text-muted);">
+        <p style="font-size: 0.86rem; color: var(--text-muted);">
           Share this plain-text manifest with helpers, download a spreadsheet CSV, or print a clean zone-by-zone loading sheet.
         </p>
         <textarea id="manifest-output" class="manifest-textarea" readonly></textarea>
@@ -1579,7 +1138,7 @@
         <button type="button" class="modal-close" data-close-modal="confirm-modal" aria-label="Close">&times;</button>
       </div>
       <div class="modal-body">
-        <p id="confirm-modal-message" style="font-size: 0.88rem; color: var(--text-muted);"></p>
+        <p id="confirm-modal-message" style="font-size: 0.92rem; color: var(--text-muted);"></p>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn" data-close-modal="confirm-modal">Cancel</button>
@@ -1588,7 +1147,7 @@
     </div>
   </div>
 
-  <!-- Full-Screen Photo Lightbox Viewer -->
+  <!-- Photo Lightbox -->
   <div class="lightbox-backdrop" id="lightbox-modal" role="dialog" aria-modal="true">
     <div class="lightbox-top">
       <div class="lightbox-meta">
@@ -1610,8 +1169,7 @@
     </div>
   </div>
 
-  <!-- Toast Feedback -->
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <!-- Firebase v10 Modular SDK & Application Logic -->
   <script type="module">
@@ -1658,285 +1216,75 @@
     const ZONES = {
       main: {
         key: "main",
-        name: "Main Level",
+        name: "Main Floor",
         prefix: "MAIN",
-        tapeLabel: "Emerald Green Tape",
-        roomsDesc: "Kitchen, Dining Room, Living Room & Entryway"
-      },
-      upper: {
-        key: "upper",
-        name: "Upper Level",
-        prefix: "UPPR",
-        tapeLabel: "Royal Blue Tape",
-        roomsDesc: "Primary Suite, Bedrooms, Bathrooms & Linen Closets"
+        tapeLabel: "Dark & Light Green Tape",
+        roomsDesc: "Sitting Room, Dining Room & Kitchen",
+        roomPresets: ["Sitting Room", "Dining Room", "Kitchen", "Main Entry / Bath"]
       },
       basement: {
         key: "basement",
         name: "Basement",
         prefix: "BSMT",
-        tapeLabel: "Amber / Orange Tape",
-        roomsDesc: "Home Office, Electronics, Books, Games & Storage"
+        tapeLabel: "Dark & Light Blue Tape",
+        roomsDesc: "Family Room, Mud Room & Dog Room",
+        roomPresets: ["Family Room", "Mud Room", "Dog Room", "Basement Storage"]
+      },
+      upper: {
+        key: "upper",
+        name: "Upper Floor",
+        prefix: "UPPR",
+        tapeLabel: "Yellow / Orange Tape",
+        roomsDesc: "Office, Guest Room, Nursery & Master",
+        roomPresets: ["Office", "Guest Room", "Nursery", "Master", "Upper Hall / Bath"]
       },
       garage: {
         key: "garage",
         name: "Garage",
         prefix: "GARG",
-        tapeLabel: "Purple / Slate Tape",
-        roomsDesc: "Tools, Outdoor Gear, Seasonal Items & Staging"
+        tapeLabel: "Brown / Pink Tape",
+        roomsDesc: "Overflow & Storage",
+        roomPresets: ["Overflow", "Storage", "Garage Workbench", "Seasonal Storage"]
       }
     };
 
+    const ZONE_ORDER = ["main", "basement", "upper", "garage"];
+
     const BOX_SIZES = ["Small", "Medium", "Large", "Wardrobe", "Dish Pack", "Specialty"];
 
-    // Generic, Sanitized Starter Boxes (Deterministic IDs prevent duplicate seeding)
+    // Generic, Sanitized Starter Boxes mapped to updated zones & rooms
     const STARTER_BOXES = [
-      // Main Level
-      {
-        id: "starter-main-01",
-        zone: "main",
-        boxCode: "MAIN-01",
-        title: "Kitchen — Countertop Appliances & Mixers",
-        size: "Medium",
-        count: 2,
-        fragile: true,
-        sealed: false,
-        notes: "Wrap cords and pad heavy bases",
-        sortOrder: 101
-      },
-      {
-        id: "starter-main-02",
-        zone: "main",
-        boxCode: "MAIN-02",
-        title: "Kitchen — Everyday Dishware, Bowls & Glassware",
-        size: "Dish Pack",
-        count: 2,
-        fragile: true,
-        sealed: false,
-        notes: "Pack plates vertically with dividers",
-        sortOrder: 102
-      },
-      {
-        id: "starter-main-03",
-        zone: "main",
-        boxCode: "MAIN-03",
-        title: "Kitchen — Pots, Pans, Bakeware & Cooking Utensils",
-        size: "Medium",
-        count: 2,
-        fragile: false,
-        sealed: false,
-        notes: "Keep 1 pan and basic utensils out until final day",
-        sortOrder: 103
-      },
-      {
-        id: "starter-main-04",
-        zone: "main",
-        boxCode: "MAIN-04",
-        title: "Pantry — Dry Goods, Canned Staples & Spices",
-        size: "Small",
-        count: 2,
-        fragile: false,
-        sealed: false,
-        notes: "Use small boxes for heavy canned goods",
-        sortOrder: 104
-      },
-      {
-        id: "starter-main-05",
-        zone: "main",
-        boxCode: "MAIN-05",
-        title: "Living Room — Throw Pillows, Blankets & Decor",
-        size: "Large",
-        count: 2,
-        fragile: false,
-        sealed: false,
-        notes: "Lightweight bulky textiles",
-        sortOrder: 105
-      },
-      {
-        id: "starter-main-06",
-        zone: "main",
-        boxCode: "MAIN-06",
-        title: "Entry & Utility — Pet Supplies, Leashes & Bowls",
-        size: "Medium",
-        count: 1,
-        fragile: false,
-        sealed: false,
-        notes: "Keep travel food and meds in personal vehicle",
-        sortOrder: 106
-      },
+      // Main Floor (Dark & Light Green) — Sitting Room, Dining Room, Kitchen
+      { id: "starter-main-01", zone: "main", boxCode: "MAIN-01", title: "Kitchen — Countertop Appliances & Stand Mixer", size: "Medium", count: 2, fragile: true, sealed: false, notes: "Wrap cords and pad heavy bases", sortOrder: 101 },
+      { id: "starter-main-02", zone: "main", boxCode: "MAIN-02", title: "Kitchen — Everyday Dishware, Bowls & Glassware", size: "Dish Pack", count: 2, fragile: true, sealed: false, notes: "Pack plates vertically with dividers", sortOrder: 102 },
+      { id: "starter-main-03", zone: "main", boxCode: "MAIN-03", title: "Kitchen — Pots, Pans, Bakeware & Cooking Utensils", size: "Medium", count: 2, fragile: false, sealed: false, notes: "Keep 1 pan and daily utensils out until final day", sortOrder: 103 },
+      { id: "starter-main-04", zone: "main", boxCode: "MAIN-04", title: "Kitchen — Dry Pantry Goods, Canned Staples & Spices", size: "Small", count: 2, fragile: false, sealed: false, notes: "Use small boxes for heavy canned items", sortOrder: 104 },
+      { id: "starter-main-05", zone: "main", boxCode: "MAIN-05", title: "Dining Room — Serveware, Table Linens & Centerpieces", size: "Medium", count: 2, fragile: true, sealed: false, notes: "Pad fragile serving platters and stemware", sortOrder: 105 },
+      { id: "starter-main-06", zone: "main", boxCode: "MAIN-06", title: "Sitting Room — Throw Pillows, Blankets & Accent Decor", size: "Large", count: 2, fragile: false, sealed: false, notes: "Lightweight bulky textiles", sortOrder: 106 },
+      { id: "starter-main-07", zone: "main", boxCode: "MAIN-07", title: "Sitting Room — Books, Framed Photos & Lamps", size: "Medium", count: 2, fragile: true, sealed: false, notes: "Box lamp shades separately so they do not crush", sortOrder: 107 },
 
-      // Upper Level
-      {
-        id: "starter-uppr-01",
-        zone: "upper",
-        boxCode: "UPPR-01",
-        title: "Primary Closet — Hanging Wardrobe & Formalwear",
-        size: "Wardrobe",
-        count: 2,
-        fragile: false,
-        sealed: false,
-        notes: "Transfer directly on hangers",
-        sortOrder: 201
-      },
-      {
-        id: "starter-uppr-02",
-        zone: "upper",
-        boxCode: "UPPR-02",
-        title: "Bedrooms — Off-Season Clothing & Shoes",
-        size: "Medium",
-        count: 3,
-        fragile: false,
-        sealed: false,
-        notes: "Keep overnight bag out for moving week",
-        sortOrder: 202
-      },
-      {
-        id: "starter-uppr-03",
-        zone: "upper",
-        boxCode: "UPPR-03",
-        title: "Linen Closet — Extra Sheets, Towels & Comforters",
-        size: "Large",
-        count: 2,
-        fragile: false,
-        sealed: false,
-        notes: "Label primary bed linens for first-night setup",
-        sortOrder: 203
-      },
-      {
-        id: "starter-uppr-04",
-        zone: "upper",
-        boxCode: "UPPR-04",
-        title: "Bathrooms — Spare Toiletries & First-Aid Supplies",
-        size: "Small",
-        count: 2,
-        fragile: false,
-        sealed: false,
-        notes: "Seal liquids in zip-top bags",
-        sortOrder: 204
-      },
-      {
-        id: "starter-uppr-05",
-        zone: "upper",
-        boxCode: "UPPR-05",
-        title: "Hallway & Bedrooms — Framed Wall Art & Mirrors",
-        size: "Specialty",
-        count: 2,
-        fragile: true,
-        sealed: false,
-        notes: "Use corner protectors and stand upright",
-        sortOrder: 205
-      },
+      // Basement (Dark & Light Blue) — Family Room, Mud Room, Dog Room
+      { id: "starter-bsmt-01", zone: "basement", boxCode: "BSMT-01", title: "Family Room — Media Console, Streaming Gear & Remotes", size: "Medium", count: 2, fragile: true, sealed: false, notes: "Bag HDMI/power cables together with labels", sortOrder: 201 },
+      { id: "starter-bsmt-02", zone: "basement", boxCode: "BSMT-02", title: "Family Room — Board Games, Tabletop Sets & Books", size: "Medium", count: 3, fragile: false, sealed: false, notes: "Stack game boxes flat; keep book boxes under 40 lbs", sortOrder: 202 },
+      { id: "starter-bsmt-03", zone: "basement", boxCode: "BSMT-03", title: "Family Room — Throw Blankets, Cushions & Floor Pillows", size: "Large", count: 2, fragile: false, sealed: false, notes: "Use large boxes for lightweight soft goods", sortOrder: 203 },
+      { id: "starter-bsmt-04", zone: "basement", boxCode: "BSMT-04", title: "Mud Room — Outerwear, Boots, Shoes & Outdoor Gear", size: "Large", count: 2, fragile: false, sealed: false, notes: "Keep current-weather coats and shoes out for move day", sortOrder: 204 },
+      { id: "starter-bsmt-05", zone: "basement", boxCode: "BSMT-05", title: "Mud Room — Backpacks, Umbrellas & Entryway Organizers", size: "Medium", count: 1, fragile: false, sealed: false, notes: "Empty pockets and bins before taping", sortOrder: 205 },
+      { id: "starter-bsmt-06", zone: "basement", boxCode: "BSMT-06", title: "Dog Room — Pet Food, Treats, Bowls & Grooming Supplies", size: "Medium", count: 2, fragile: false, sealed: false, notes: "Keep 1 week of food, meds, leash & bowls in personal car", sortOrder: 206 },
+      { id: "starter-bsmt-07", zone: "basement", boxCode: "BSMT-07", title: "Dog Room — Pet Beds, Toys, Crates & Blankets", size: "Large", count: 2, fragile: false, sealed: false, notes: "Familiar bedding helps pets settle on night one", sortOrder: 207 },
 
-      // Basement
-      {
-        id: "starter-bsmt-01",
-        zone: "basement",
-        boxCode: "BSMT-01",
-        title: "Home Office — Desktop Computer Tower & Power Cords",
-        size: "Medium",
-        count: 1,
-        fragile: true,
-        sealed: false,
-        notes: "Pad heavily or transport in personal vehicle",
-        sortOrder: 301
-      },
-      {
-        id: "starter-bsmt-02",
-        zone: "basement",
-        boxCode: "BSMT-02",
-        title: "Home Office — Monitors, Stands & Desk Peripherals",
-        size: "Specialty",
-        count: 2,
-        fragile: true,
-        sealed: false,
-        notes: "Tape wireless dongles directly to mice/keyboards",
-        sortOrder: 302
-      },
-      {
-        id: "starter-bsmt-03",
-        zone: "basement",
-        boxCode: "BSMT-03",
-        title: "Networking — Router, Modem & Labeled Ethernet Cables",
-        size: "Small",
-        count: 1,
-        fragile: true,
-        sealed: false,
-        notes: "Pack last so internet stays active until move-out",
-        sortOrder: 303
-      },
-      {
-        id: "starter-bsmt-04",
-        zone: "basement",
-        boxCode: "BSMT-04",
-        title: "Rec Room — Hardcover & Paperback Book Collection",
-        size: "Small",
-        count: 4,
-        fragile: false,
-        sealed: false,
-        notes: "Small boxes only to keep weight under 40 lbs",
-        sortOrder: 304
-      },
-      {
-        id: "starter-bsmt-05",
-        zone: "basement",
-        boxCode: "BSMT-05",
-        title: "Rec Room — Board Games, Tabletop Sets & Accessories",
-        size: "Medium",
-        count: 3,
-        fragile: false,
-        sealed: false,
-        notes: "Stack game boxes flat to prevent crushed corners",
-        sortOrder: 305
-      },
+      // Upper Floor (Yellow / Orange) — Office, Guest Room, Nursery, Master
+      { id: "starter-uppr-01", zone: "upper", boxCode: "UPPR-01", title: "Office — Desktop Computer, Monitors & Desk Peripherals", size: "Specialty", count: 2, fragile: true, sealed: false, notes: "Tape wireless dongles to mice/keyboards; pad screens well", sortOrder: 301 },
+      { id: "starter-uppr-02", zone: "upper", boxCode: "UPPR-02", title: "Office — Router, Networking Gear, Files & Supplies", size: "Small", count: 2, fragile: true, sealed: false, notes: "Pack router last; carry vital documents in personal vehicle", sortOrder: 302 },
+      { id: "starter-uppr-03", zone: "upper", boxCode: "UPPR-03", title: "Master — Hanging Wardrobe & Everyday Clothing", size: "Wardrobe", count: 3, fragile: false, sealed: false, notes: "Transfer clothes directly on hangers", sortOrder: 303 },
+      { id: "starter-uppr-04", zone: "upper", boxCode: "UPPR-04", title: "Master — Bedding, Bath Linens & Toiletries", size: "Medium", count: 2, fragile: false, sealed: false, notes: "Seal liquids in zip bags; label first-night sheets", sortOrder: 304 },
+      { id: "starter-uppr-05", zone: "upper", boxCode: "UPPR-05", title: "Nursery — Baby Clothes, Blankets, Books & Toys", size: "Medium", count: 3, fragile: false, sealed: false, notes: "Keep crib hardware bag taped directly to crib frame", sortOrder: 305 },
+      { id: "starter-uppr-06", zone: "upper", boxCode: "UPPR-06", title: "Guest Room — Spare Linens, Pillows & Closet Items", size: "Large", count: 2, fragile: false, sealed: false, notes: "Include guest bath towels and extra comforters", sortOrder: 306 },
 
-      // Garage
-      {
-        id: "starter-garg-01",
-        zone: "garage",
-        boxCode: "GARG-01",
-        title: "Workbench — Hand Tools, Power Tools & Fasteners",
-        size: "Small",
-        count: 3,
-        fragile: false,
-        sealed: false,
-        notes: "Tape organizer lids shut; keep lithium batteries in cabin",
-        sortOrder: 401
-      },
-      {
-        id: "starter-garg-02",
-        zone: "garage",
-        boxCode: "GARG-02",
-        title: "Garage Storage — Seasonal Decor & Holiday Bins",
-        size: "Large",
-        count: 2,
-        fragile: false,
-        sealed: false,
-        notes: "Label fragile ornaments clearly",
-        sortOrder: 402
-      },
-      {
-        id: "starter-garg-03",
-        zone: "garage",
-        boxCode: "GARG-03",
-        title: "Yard & Utility — Garden Tools & Extension Cords",
-        size: "Medium",
-        count: 2,
-        fragile: false,
-        sealed: false,
-        notes: "Drain any fluids/fuel before loading",
-        sortOrder: 403
-      },
-      {
-        id: "starter-garg-04",
-        zone: "garage",
-        boxCode: "GARG-04",
-        title: "Staging — First-Night Essentials & Cleaning Kit",
-        size: "Medium",
-        count: 1,
-        fragile: false,
-        sealed: false,
-        notes: "Load last at rear of truck for immediate access",
-        sortOrder: 404
-      }
+      // Garage (Brown / Pink) — Overflow & Storage
+      { id: "starter-garg-01", zone: "garage", boxCode: "GARG-01", title: "Overflow — Extra Household Boxes & Unassigned Items", size: "Medium", count: 3, fragile: false, sealed: false, notes: "Write specific room destination on side before loading", sortOrder: 401 },
+      { id: "starter-garg-02", zone: "garage", boxCode: "GARG-02", title: "Storage — Hand Tools, Power Tools & Hardware Organizers", size: "Small", count: 3, fragile: false, sealed: false, notes: "Tape organizer lids shut; keep lithium batteries in cabin", sortOrder: 402 },
+      { id: "starter-garg-03", zone: "garage", boxCode: "GARG-03", title: "Storage — Holiday Decor, Seasonal Bins & Keepsakes", size: "Large", count: 3, fragile: true, sealed: false, notes: "Mark fragile ornament bins clearly", sortOrder: 403 },
+      { id: "starter-garg-04", zone: "garage", boxCode: "GARG-04", title: "Storage — Lawn Gear, Extension Cords & First-Night Kit", size: "Medium", count: 2, fragile: false, sealed: false, notes: "Drain any fluids/fuel; load cleaning/tool kit last", sortOrder: 404 }
     ];
 
     // Application State
@@ -2109,34 +1457,35 @@
     }
 
     // Seed Starter Checklist deterministically (avoids duplicates across tabs)
+    function starterDoc(item, packer) {
+      return {
+        zone: item.zone,
+        boxCode: item.boxCode,
+        title: item.title,
+        size: item.size,
+        count: item.count,
+        fragile: item.fragile,
+        sealed: item.sealed,
+        notes: item.notes,
+        photos: [],
+        sortOrder: item.sortOrder,
+        updatedBy: packer,
+        updatedAt: serverTimestamp()
+      };
+    }
+
     async function seedStarterChecklist() {
       try {
         setSyncStatus("", "Loading starter checklist...");
         const batch = writeBatch(db);
         const packer = state.packerName || "Packer";
-
         STARTER_BOXES.forEach((item) => {
-          const refDoc = doc(db, COLLECTION_NAME, item.id);
-          batch.set(refDoc, {
-            zone: item.zone,
-            boxCode: item.boxCode,
-            title: item.title,
-            size: item.size,
-            count: item.count,
-            fragile: item.fragile,
-            sealed: item.sealed,
-            notes: item.notes,
-            photos: [],
-            sortOrder: item.sortOrder,
-            updatedBy: packer,
-            updatedAt: serverTimestamp()
-          });
+          batch.set(doc(db, COLLECTION_NAME, item.id), starterDoc(item, packer));
         });
-
         await batch.commit();
         hideErrorBanner();
         setSyncStatus("connected", "Live Sync: Connected");
-        showToast("Loaded 20 starter boxes across 4 zones");
+        showToast("Loaded 24 starter boxes across 4 zones");
       } catch (err) {
         console.error("Error seeding starter boxes:", err);
         setSyncStatus("error", "Offline or Rules Error");
@@ -2173,20 +1522,7 @@
 
         const packer = state.packerName || "Packer";
         STARTER_BOXES.forEach((item) => {
-          batch.set(doc(db, COLLECTION_NAME, item.id), {
-            zone: item.zone,
-            boxCode: item.boxCode,
-            title: item.title,
-            size: item.size,
-            count: item.count,
-            fragile: item.fragile,
-            sealed: item.sealed,
-            notes: item.notes,
-            photos: [],
-            sortOrder: item.sortOrder,
-            updatedBy: packer,
-            updatedAt: serverTimestamp()
-          });
+          batch.set(doc(db, COLLECTION_NAME, item.id), starterDoc(item, packer));
         });
 
         await batch.commit();
@@ -2376,10 +1712,10 @@
         .join("");
 
       return `
-        <article class="box-card ${box.sealed ? "sealed" : ""}" data-box-id="${escapeHtml(box.id)}">
+        <article class="box-card ${box.sealed ? "sealed" : ""}" data-zone="${escapeHtml(box.zone)}" data-box-id="${escapeHtml(box.id)}">
           <div class="box-top-row">
             <button type="button" class="seal-checkbox" data-action="toggle-sealed" aria-label="Toggle sealed status" title="${box.sealed ? "Mark In-Progress" : "Mark Sealed"}">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2">
                 <polyline points="20 6 9 17 4 12"></polyline>
               </svg>
             </button>
@@ -2416,7 +1752,7 @@
             <div class="photo-strip">
               ${thumbsHtml}
               <label class="add-photo-label no-print" title="Snap or attach photo of box contents">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                   <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
                   <circle cx="12" cy="13" r="4"></circle>
                 </svg>
@@ -2445,7 +1781,7 @@
       }
 
       const zoneKeys = state.activeZoneTab === "all"
-        ? ["main", "upper", "basement", "garage"]
+        ? ZONE_ORDER
         : [state.activeZoneTab];
 
       const htmlParts = zoneKeys.map((zKey) => {
@@ -2461,7 +1797,7 @@
           : `<div class="zone-empty">No boxes match your current filter in ${zMeta.name}.</div>`;
 
         return `
-          <section class="zone-section" id="zone-sec-${zKey}">
+          <section class="zone-section" id="zone-sec-${zKey}" data-zone="${zKey}">
             <div class="zone-header ${zKey}">
               <div class="zone-header-left">
                 <div class="zone-title-row">
@@ -2483,6 +1819,14 @@
           </section>
         `;
       });
+
+      // Preserve focus/scroll-sensitive inputs: skip re-render while the user is typing in a field
+      const active = document.activeElement;
+      if (active && zonesGrid.contains(active) && /^(INPUT|SELECT)$/.test(active.tagName) && active.type !== "file") {
+        // Defer until the field loses focus so remote updates don't wipe in-progress edits
+        active.addEventListener("blur", () => renderZones(), { once: true });
+        return;
+      }
 
       zonesGrid.innerHTML = htmlParts.join("");
     }
@@ -2680,19 +2024,45 @@
     // Add Box Modal Logic
     const newBoxZoneSelect = document.getElementById("new-box-zone");
     const newBoxCodeInput = document.getElementById("new-box-code");
+    const newBoxRoomSelect = document.getElementById("new-box-room");
+    const newBoxTitleInput = document.getElementById("new-box-title");
+
+    function populateRoomPresets(zoneKey) {
+      const presets = ZONES[zoneKey]?.roomPresets || [];
+      newBoxRoomSelect.innerHTML = [
+        `<option value="">-- Select a room to auto-prefix title (optional) --</option>`,
+        ...presets.map((r) => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`)
+      ].join("");
+    }
 
     function openAddBoxModal(defaultZone = "main") {
       document.getElementById("add-box-form").reset();
       newBoxZoneSelect.value = defaultZone;
       newBoxCodeInput.value = getNextBoxCode(defaultZone);
+      populateRoomPresets(defaultZone);
       openModal("add-box-modal");
     }
 
     newBoxZoneSelect.addEventListener("change", () => {
-      newBoxCodeInput.value = getNextBoxCode(newBoxZoneSelect.value);
+      const z = newBoxZoneSelect.value;
+      newBoxCodeInput.value = getNextBoxCode(z);
+      populateRoomPresets(z);
     });
 
+    newBoxRoomSelect.addEventListener("change", () => {
+      const chosenRoom = newBoxRoomSelect.value;
+      if (!chosenRoom) return;
+      const currentTitle = newBoxTitleInput.value.trim();
+      const stripped = currentTitle.includes("—")
+        ? currentTitle.split("—").slice(1).join("—").trim()
+        : currentTitle;
+      newBoxTitleInput.value = stripped ? `${chosenRoom} — ${stripped}` : `${chosenRoom} — `;
+      newBoxTitleInput.focus();
+    });
+
+    document.getElementById("open-colorkey-btn").addEventListener("click", () => openModal("colorkey-modal"));
     document.getElementById("open-add-modal-btn").addEventListener("click", () => openAddBoxModal("main"));
+    document.getElementById("fab-add-btn").addEventListener("click", () => openAddBoxModal(state.activeZoneTab === "all" ? "main" : state.activeZoneTab));
     document.getElementById("banner-add-box-btn").addEventListener("click", () => openAddBoxModal("main"));
 
     document.getElementById("add-box-form").addEventListener("submit", async (e) => {
@@ -2766,8 +2136,8 @@
 
     document.getElementById("reset-starter-btn").addEventListener("click", () => {
       openConfirmModal(
-        "Reset Shared Checklist?",
-        "This will replace all current boxes and attached photos across all connected devices with the default 20-box starter checklist.",
+        "Reset Default Boxes?",
+        "This will replace all current boxes and attached photos across all connected devices with the updated 24-box starter checklist.",
         resetToStarterChecklist
       );
     });
@@ -2858,6 +2228,9 @@
     });
 
     document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        document.querySelectorAll(".modal-backdrop.open").forEach((m) => m.classList.remove("open"));
+      }
       if (!lightboxModal.classList.contains("open")) return;
       if (e.key === "Escape") closeLightbox();
       if (e.key === "ArrowLeft") lbPrevBtn.click();
@@ -2876,7 +2249,7 @@
         "========================================================================"
       ];
 
-      ["main", "upper", "basement", "garage"].forEach((zKey) => {
+      ZONE_ORDER.forEach((zKey) => {
         const zMeta = ZONES[zKey];
         const zBoxes = state.boxes.filter((b) => b.zone === zKey);
         const zTotal = zBoxes.reduce((s, b) => s + b.count, 0);
